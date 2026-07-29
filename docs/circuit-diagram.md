@@ -6,13 +6,13 @@ This diagram shows the intended electrical architecture for four centre-biased v
 
 ```mermaid
 flowchart LR
-    ACIN["Certified isolated 12 V AC input<br/>or enclosed EN 61558 transformer secondary"]
-    F0["F0 shared AC fuse<br/>or per-secondary fuses"]
-    SWMAIN["SWMAIN low-voltage<br/>main power switch"]
+    ACIN["Certified isolated 12 V AC inputs<br/>preferred per-channel supplies/secondaries"]
+    F0["FAC1-FAC4 per-channel<br/>low-voltage AC fuses"]
+    SWMAIN["SWMAIN DPST low-voltage<br/>AC main power switch"]
     NTC["NTC1 / pre-charge<br/>inrush limiter"]
-    BR["BR1 25 A bridge rectifier"]
-    BUS["VM DC bus<br/>approx. 16-21 V normal"]
-    CBANK["Cbulk 10 x 2200 uF 50 V<br/>plus 100 nF ceramics"]
+    BR["BR1-BR4 per-channel<br/>6 A+ bridge rectifiers"]
+    BUS["VM DC buses<br/>approx. 16-21 V normal<br/>kept local per channel"]
+    CBANK["Cbulk per-channel banks<br/>sized by measurement"]
     TVS["TVS1 across VM/GND<br/>selected after bus measurement"]
     BLEED["Rbleed bus discharge"]
     BUCK["REG5V buck regulator<br/>5 V >= 1 A"]
@@ -30,10 +30,10 @@ flowchart LR
     ESP <-->|SDA/SCL| IOX1
     ESP <-->|SDA/SCL| IOX2
 
-    BUS --> FCH1["FCH1 channel fuse/PPTC"] --> DRV1["U1 DRV8876<br/>H-bridge channel 1"] --> TRK1["JTRK1 track 1"]
-    BUS --> FCH2["FCH2 channel fuse/PPTC"] --> DRV2["U2 DRV8876<br/>H-bridge channel 2"] --> TRK2["JTRK2 track 2"]
-    BUS --> FCH3["FCH3 channel fuse/PPTC"] --> DRV3["U3 DRV8876<br/>H-bridge channel 3"] --> TRK3["JTRK3 track 3"]
-    BUS --> FCH4["FCH4 channel fuse/PPTC"] --> DRV4["U4 DRV8876<br/>H-bridge channel 4"] --> TRK4["JTRK4 track 4"]
+    BUS --> FCH1["FCH1 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV1["U1 protected H-bridge channel 1<br/>DRV8876/DRV8251A class"] --> TRK1["JTRK1 track 1"]
+    BUS --> FCH2["FCH2 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV2["U2 protected H-bridge channel 2<br/>DRV8876/DRV8251A class"] --> TRK2["JTRK2 track 2"]
+    BUS --> FCH3["FCH3 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV3["U3 protected H-bridge channel 3<br/>DRV8876/DRV8251A class"] --> TRK3["JTRK3 track 3"]
+    BUS --> FCH4["FCH4 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV4["U4 protected H-bridge channel 4<br/>DRV8876/DRV8251A class"] --> TRK4["JTRK4 track 4"]
 
     ESP -->|IN1/IN2 PWM| DRV1
     ESP -->|IN1/IN2 PWM| DRV2
@@ -130,34 +130,52 @@ If bench testing shows false switching from long panel wiring or motor noise, ad
 Repeat this block four times.
 
 ```text
-VM bus + ---- FCHx ---- DRV8876 VM
-GND bus ------------+- DRV8876 GND
+VM bus + ---- FCHx ---- protected H-bridge VM
+GND bus ------------+- protected H-bridge GND
                    |
                   star ground return
 
-ESP32 GPIO IN1x ---- 220R ---- DRV8876 IN1
-ESP32 GPIO IN2x ---- 220R ---- DRV8876 IN2
-MCP23017 GPIO SLPx ---- 220R ---- DRV8876 nSLEEP
-DRV8876 nSLEEP also has a pull-down so outputs stay disabled during ESP32 boot.
+ESP32 GPIO IN1x ---- 220R ---- H-bridge IN1 / PWM
+ESP32 GPIO IN2x ---- 220R ---- H-bridge IN2 / DIR
+MCP23017 GPIO SLPx ---- 220R ---- H-bridge enable / nSLEEP
+H-bridge enable/nSLEEP also has a pull-down so outputs stay disabled during ESP32 boot.
 
-DRV8876 nFAULT ---- 10k pull-up to 3.3 V ---- MCP23017 GPIO fault input
+H-bridge nFAULT ---- 10k pull-up to 3.3 V ---- MCP23017 GPIO fault input
 
-DRV8876 IPROPI ---- 1k ---- ADS1015/ADS1115 Ax
+H-bridge current-sense output ---- 1k ---- ADS1015/ADS1115 Ax
                          |
                        1-10 nF
                          |
                         GND
 
-DRV8876 VREF ---- fixed resistor + multi-turn trimmer from 3.3 V
-                  Set current regulation from datasheet formula.
+H-bridge current-limit setting ---- fixed resistor / trimmer / module configuration
+                                    Set current regulation from the chosen driver datasheet.
 
-DRV8876 OUT1 ---- JTRKx rail A
-DRV8876 OUT2 ---- JTRKx rail B
+H-bridge OUT1 ---- JTRKx rail A
+H-bridge OUT2 ---- JTRKx rail B
 
-Local at DRV8876:
+Local at H-bridge:
 VM to GND: 470-1000 uF electrolytic, 50 V
 VM to GND: 100 nF ceramic, close to pins
 ```
+
+For the standard build, `DRV8876` or `DRV8251A` class protected H-bridge drivers are used at no more than `2.5 A` per channel. The design supports one old/unknown locomotive per channel by default, or up to two measured low-current modern locomotives on a channel only when their combined current remains safely below the configured limit.
+
+## Recommended Standard Operating Envelope
+
+The standard educational build should be designed around:
+
+```text
+4 independent channels
+1 old or unknown locomotive per channel by default
+up to 2 measured low-current modern locomotives per channel as an exception
+2.5 A maximum electronic current limit per channel
+1.5 A initial default channel limit until measurements are complete
+4 x isolated 12 V AC / 2.5-3 A supplies or secondaries
+per-channel fusing, rectification, smoothing, driver, and track terminals
+```
+
+This gives children up to four independently controllable moving groups while keeping short-circuit energy within the intended standard-current design. If two locomotives are placed on one channel, the PWA should require that channel to be marked as `multi-loco`, should show that both locomotives will share the same movement, and should apply a conservative ramp/current profile.
 
 ## Suggested ESP32 Pin Map
 
@@ -189,7 +207,7 @@ IOX1 handles driver control and high-priority channel status.
 | --- | --- |
 | Channel 1-4 nSLEEP | GPA0-GPA3 |
 | Channel 1-4 nFAULT | GPA4-GPA7 |
-| Channel 1-4 active LEDs | GPB0-GPB3 |
+| Channel 1-4 on/enabled LEDs | GPB0-GPB3 |
 | Channel 1-4 fault LEDs or buffered fault indicators | GPB4-GPB7 |
 
 IOX2 handles front-panel switch inputs and general status.
@@ -201,12 +219,49 @@ IOX2 handles front-panel switch inputs and general status.
 | Master track enable | GPA5 |
 | Wi-Fi setup | GPA6 |
 | Spare guarded/service input | GPA7 |
-| Wi-Fi status LED | GPB0 |
+| Wi-Fi ready/setup status LED | GPB0 |
 | Logic/app status LEDs or future indicators | GPB1-GPB7 |
 
 Use hardware pull-downs on every H-bridge `nSLEEP` line so all drivers remain disabled while the ESP32 and I/O expander boot.
 
 Channel fault LEDs should be driven from the corresponding `nFAULT` signals through suitable buffering or LED-resistor circuits, while those same fault lines are read by `GPA4-GPA7`.
+
+The power LED does not need a GPIO pin. Wire it from the regulated 5 V or 3.3 V logic rail through a calculated resistor so it indicates that the controller electronics are powered. If a separate VM bus indicator is fitted, use a resistor sized for the worst-case rectified bus voltage and power dissipation.
+
+The Wi-Fi setup pushbutton and Wi-Fi ready LED fit on IOX2. The four channel on/enabled LEDs fit on IOX1. This keeps the requested indicators and setup control within the existing two-MCP23017 core design.
+
+## Physical Power Switch And Surge Control
+
+Use the main physical power switch on the isolated low-voltage AC secondary, before the bridge rectifier and bulk capacitors:
+
+```text
+certified isolated 12 V AC secondary
+    |
+    v
+F0 low-voltage fuse, close to entry connector
+    |
+    v
+SWMAIN DPST switch, breaks both secondary conductors
+    |
+    v
+NTC1 or pre-charge inrush limiter
+    |
+    v
+BR1 bridge rectifier
+    |
+    v
+VM bus bulk capacitors, TVS clamp, bleed resistor
+```
+
+Reasons for this order:
+
+- The fuse protects the internal low-voltage wiring and switch feed.
+- Switching the isolated AC secondary keeps mains outside the educational controller and is easier on contacts than switching the DC bus.
+- The inrush limiter sits after the switch so the bulk capacitors charge through it at every cold turn-on.
+- The TVS remains on the rectified VM bus where it can clamp motor and wiring transients close to the drivers.
+- The bleed resistor discharges the bulk capacitors after switch-off.
+
+If bench testing shows turn-off contact arcing or resets caused by switching noise, add a suitably rated RC snubber or bidirectional low-voltage TVS/MOV across the switched isolated AC input, selected from manufacturer data for the measured transformer and load.
 
 ## Control Logic
 
@@ -282,7 +337,7 @@ Before PCB commitment, test at least these physical/software edge cases:
 
 ## Notes Before Schematic Capture
 
-- The exact DRV8876 VREF/IPROPI resistor values must be calculated from the current Texas Instruments datasheet revision before PCB layout.
+- The exact current-limit and current-sense values must be calculated from the chosen driver datasheet before PCB layout. For DRV8876 or DRV8251A class drivers, use the manufacturer current-limit and current-sense equations.
 - TVS part number must be selected after measuring the actual no-load VM bus from the chosen transformer.
 - If using an internal mains transformer, separate mains and SELV wiring physically and mechanically. Do not route mains on the controller PCB.
 - Do not prototype the track-power path on solderless breadboard.

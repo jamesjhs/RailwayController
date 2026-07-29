@@ -57,6 +57,7 @@ Additional references should be recorded in the development log when they are us
 
 - Target track type: two-rail OO-gauge DC model railway.
 - Target locomotives: older Tri-ang, Hornby Tri-ang, Mainline, and modern Hornby engines.
+- Standard play case: support four independent channels, with one old or unknown locomotive per channel by default, or up to two measured low-current modern locomotives per channel where testing proves the combined load remains within the channel limit.
 - Direction modes: forward, reverse, and neutral/stop.
 - Speed control: variable PWM output with a defined minimum, maximum, ramp-up, and ramp-down profile.
 - Default PWM profile: on initial power-up, every channel must start with a conservative older-locomotive profile intended for fairly old OO-gauge motors and broad compatibility, until a user deliberately selects a different per-channel profile.
@@ -114,6 +115,7 @@ Detailed hardware planning documents:
 
 - [Four-channel centre-biased controller BOM](docs/components-list.md)
 - [Four-channel centre-biased circuit diagram](docs/circuit-diagram.md)
+- [KiCad-ready schematic specification](docs/kicad-schematic-spec.md)
 
 ## Proposed Circuit Design
 
@@ -170,7 +172,7 @@ For example, an 18 V measured DC bus should start with a maximum duty of about 6
 
 ### Motor Output Stage
 
-Use a protected brushed-DC H-bridge driver per track channel. The preferred design part is `DRV8876`, because the TI datasheet specifies an integrated N-channel H-bridge, current sensing, current regulation, `IPROPI` current feedback, and `nFAULT` reporting. `DRV8251A` or another validated 50 V, 4 A class protected H-bridge may be evaluated as an alternate if the design no longer needs a dedicated fault-reporting pin.
+Use a protected brushed-DC H-bridge driver per track channel. `DRV8876` remains a useful design part because the TI datasheet specifies an integrated N-channel H-bridge, current sensing, current regulation, `IPROPI` current feedback, and `nFAULT` reporting. `DRV8251A` or another validated 50 V, 4 A class protected H-bridge may be evaluated as an alternate. The standard build is deliberately limited to `2.5 A` maximum per channel.
 
 ```text
 ESP32 GPIO PWM_A ----> H-bridge IN1
@@ -204,18 +206,18 @@ The design target is four older loaded OO-gauge locomotives starting at the same
 | Simultaneous locomotives | 4 | Four channels or four engines starting together. |
 | Controlled peak output current | 8.0 A | `2.0 A * 4` |
 | Per-channel electrical design limit | 2.5 A | 25 percent above the expected 2.0 A locomotive peak, then electronically limited. |
-| Total controlled output limit | 10.0 A | `2.5 A * 4` |
-| Distribution-component margin | 15.0 A minimum | 50 percent above the 10.0 A controlled total. |
+| Whole-layout design assumption | Four channels may be active at once | Each output remains independently limited to its own 2.5 A ceiling. |
+| Shared-path design rule | Avoid shared motor-current paths where practical | Per-channel supplies, fuses, rectifiers, drivers, and terminals keep faults local. |
 
 Circuit implications:
 
-- Use a certified isolated `12 V AC, 10 A` transformer or four separately isolated `12 V AC, 2.5 A` secondaries for the four-channel build. The multi-secondary design is preferred because each channel has a naturally limited energy source.
-- Use a `25 A` or larger bridge rectifier with a heatsink or PCB copper sized from measured temperature rise. This gives more than 50 percent overhead above the 15 A distribution-margin target.
-- Use DC bus wiring, connectors, terminal blocks, and PCB copper sized for at least `15 A` continuous in the shared input path.
+- Use four separately isolated `12 V AC, 2.5 A` to `3 A` secondaries or four certified supplies for the four-channel build. The multi-secondary design is preferred because each channel has a naturally limited energy source.
+- Use one `6 A` or larger bridge rectifier per channel with heatsinking or PCB copper sized from measured temperature rise.
+- Use per-channel DC bus wiring, connectors, terminal blocks, and PCB copper sized above the protected channel limit.
 - Use one protected H-bridge per channel, each rated above the configured `2.5 A` channel current limit and validated thermally with the chosen PCB/heatsink arrangement. A 40 V driver is acceptable only when the TVS clamp, layout, and measured transients preserve the voltage margin.
 - Use one per-channel fuse or PPTC with a hold current above normal running current and a trip/current-limit behaviour below the channel wiring and driver limit. Do not rely on the shared transformer fuse to protect a single derailed locomotive.
-- Use `Cbulk_total` of about `22,000 uF` at `50 V`, split physically around the driver inputs, with ripple-current rating checked against the rectified load. Add local ceramic and low-ESR capacitors at each H-bridge as required by the driver datasheet.
-- Add a low-voltage DC-bus inrush-control method, such as an NTC limiter or pre-charge path, because a large smoothing capacitor bank can create high plug-in current even though the transformer output is isolated.
+- Start with per-channel smoothing of about `2,200 uF` to `4,700 uF` at `50 V`, with ripple-current rating checked against the rectified load. Add local ceramic and low-ESR capacitors at each H-bridge as required by the driver datasheet.
+- Add a low-voltage DC-bus inrush-control method, such as an NTC limiter or pre-charge path, because smoothing capacitors can create high plug-in current even though the transformer output is isolated.
 
 Worst-case rectified bus estimate:
 
@@ -236,11 +238,36 @@ The firmware duty cap remains mandatory:
 max_pwm_duty = 12.0 / measured_dc_bus_voltage
 ```
 
-At the calculated worst normal bus of about `21.0 V`, the starting maximum duty is about `57 percent`. This protects motors from seeing a sustained effective voltage above the traditional 12 V DC target while still allowing the high-current bus to supply short startup torque.
+At the calculated worst normal bus of about `21.0 V`, the starting maximum duty is about `57 percent`. This protects motors from seeing a sustained effective voltage above the traditional 12 V DC target while still allowing the supply to provide short startup torque within the configured channel current limit.
+
+### Realistic Standard Build Envelope
+
+The project will not include any output mode beyond the standard channel limit. Higher load levels increase short-circuit energy, overheating risk, switchgear requirements, wiring size, transformer cost, and enclosure complexity beyond the intended educational build.
+
+Recommended standard build:
+
+| Item | Recommended standard value | Reason |
+| --- | --- | --- |
+| Channels | 4 independent channels | Gives children multiple simultaneous trains without piling several motors onto one output. |
+| Default old-locomotive allowance | 1 older/high-draw locomotive per channel | Stays inside standard 2.5 A/channel parts and wiring. |
+| Optional multi-loco allowance | Up to 2 low-current modern locomotives per channel after measurement | Allows occasional paired running without designing for unsafe worst-case stacks. |
+| Absolute policy limit | Do not run more than 2 locomotives on one channel | Keeps channel current within the standard safety and cost envelope. |
+| Per-channel current limit | 2.5 A maximum hardware/electronic limit | Matches standard protected H-bridge and small isolated supply design. |
+| Initial default limit | 1.5 A until real locomotive measurements are made | Safer first-build setting for unknown old motors. |
+| Transformer strategy | Four isolated 12 V AC secondaries or supplies, each about 2.5 A to 3 A | Avoids a large shared supply and keeps faults local to one channel. |
+| Driver strategy | DRV8876/DRV8251A class protected H-bridge, with thermal validation | Fits the standard-current design and keeps parts ordinary. |
+
+Practical operating rule:
+
+- One old or unknown locomotive per channel is always the normal rule.
+- Two locomotives on one channel are allowed only when both have been measured and their combined startup/stall behaviour remains below the configured channel limit with margin.
+- If children want more simultaneous moving trains, assign them to separate channels rather than stacking them on one output.
+- The PWA should show a warning when a channel is marked as running multiple locomotives, because all locomotives on that channel will start, stop, reverse, and fault together.
+- Firmware, the PWA, the circuit diagram, and the bill of materials should enforce the same standard channel limit.
 
 ### LM317 And LM337 Regulator Use
 
-The initial design keeps LM317/LM337 parts in auxiliary and educational roles, not as the main high-current speed controller. This avoids using linear regulators as hot, inefficient motor throttles while still teaching adjustable regulation safely.
+The initial design keeps LM317/LM337 parts in auxiliary and educational roles, not as the main motor speed controller. This avoids using linear regulators as hot, inefficient motor throttles while still teaching adjustable regulation safely.
 
 - `U2 LM317`: adjustable positive auxiliary rail, initially set to 12 V for relays, indicators, or accessory logic where required.
 - `U3 LM317` or a modern buck module: 5 V rail feeding a known-good 3.3 V regulator for the ESP32 board, depending on the chosen ESP32 module.
@@ -255,10 +282,49 @@ The initial design keeps LM317/LM337 parts in auxiliary and educational roles, n
 - `CH_ENABLE`: four maintained per-channel on/off switches. Each switch input should use a fail-safe pull-up or pull-down arrangement, an RC debounce network such as 10 kOhm and 100 nF, and firmware debounce requiring a stable state for about 25 ms to 50 ms. A channel switch in the off position is a safety gate and forces that channel to stop regardless of PWA or throttle demand.
 - `THROTTLE`: four 10 kOhm linear centre-detent potentiometers into ESP32 ADC1 pins through 1 kOhm series resistors and 100 nF capacitors to ground for input protection and low-pass noise filtering.
 - `DIR`: derived from each throttle's centre-biased position: anti-clockwise reverse, centre stop, clockwise forward.
-- `LED_POWER`: one LED for logic power.
-- `LED_CHANNEL_ACTIVE`: one LED per channel, driven from ESP32 GPIO through a resistor.
+- `LED_POWER`: one hardwired logic-power LED, preferably from the regulated 5 V or 3.3 V logic rail through a calculated resistor so it shows that controller electronics are powered without consuming a GPIO pin.
+- `LED_CHANNEL_ON`: one LED per channel, driven through the GPIO expander and a resistor to show debounced channel-enable state. This uses the existing channel LED allocation; no extra controller IC is required.
 - `LED_FAULT`: one red LED per channel, driven from the driver `nFAULT` state or ESP32 fault latch.
-- `LED_WIFI`: one LED for Wi-Fi setup/connected state.
+- `LED_WIFI`: one GPIO-expander-driven LED for Wi-Fi ready/setup/connected state.
+- `SWSETUP`: one debounced Wi-Fi setup pushbutton through the GPIO expander.
+
+These indicators fit within the two planned MCP23017 GPIO expanders. No additional core component is required beyond LEDs, resistors, the existing setup pushbutton, and the existing debounce passives.
+
+### Physical Power Switch And Surge Control
+
+The main physical power switch should be placed in the isolated low-voltage supply path, not on a project PCB mains path. For the beginner-friendly build, use a certified external/enclosed transformer and switch its isolated 12 V AC secondary before rectification:
+
+```text
+certified isolated 12 V AC transformer secondary
+        |
+        v
+low-voltage input fuse, close to connector/entry
+        |
+        v
+DPST low-voltage power switch, rated above transformer current and inrush
+        |
+        v
+NTC inrush limiter or pre-charge path
+        |
+        v
+bridge rectifier
+        |
+        v
+bulk capacitors + TVS clamp + bleed resistor
+        |
+        v
+motor VM bus and logic regulators
+```
+
+Design notes:
+
+- Prefer switching the isolated AC secondary before the bridge rectifier rather than switching the DC bus. DC switching is harder on contacts because arcs do not naturally extinguish at an AC zero crossing.
+- Use a double-pole switch to break both isolated secondary conductors. This is clearer for builders and avoids leaving one side of the isolated secondary connected inside the controller when off.
+- Put the low-voltage fuse as close as practical to the incoming supply connector so downstream wiring, switch wiring, and PCB traces are protected.
+- Keep the existing NTC inrush limiter or pre-charge path after the switch and before the rectifier/capacitor bank. Large smoothing capacitors can draw a very high charging surge at switch-on.
+- Keep the TVS diode across the rectified VM bus, close to the driver/bulk capacitor area, so motor and wiring transients are clamped below component limits.
+- Keep the bleed resistor across the DC bus so the bulk capacitors discharge after switch-off.
+- If bench testing shows switch-contact arcing or electrical noise at turn-off, add a suitably rated RC snubber or bidirectional low-voltage TVS/MOV across the switched isolated AC input, selected from manufacturer guidance for the actual transformer and load. Do not improvise mains-rated suppression parts on the primary side in the educational build.
 
 ### Physical And PWA Control Arbitration
 
@@ -343,13 +409,14 @@ Acceleration behaviour:
 
 | Ref | Part | Starting specification | Reason |
 | --- | --- | --- | --- |
-| T1 | Certified safety-isolating wall transformer | 12 V AC, 2.5 A secondary per channel, or 12 V AC, 10 A shared supply | Keeps mains outside the project and provides the controlled current needed for four older loaded locomotives. |
-| F1 | Fuse or PPTC | Per-channel protection selected around 2.5 A channel limit, plus shared input protection for 10 A supply | Limits fault energy from transformer and wiring. |
-| BR1 | Bridge rectifier | At least 25 A, at least 100 V for shared four-channel rectifier; at least 6 A per isolated channel | Rectifies transformer secondary with thermal and startup-current margin. |
-| C1 | Electrolytic smoothing capacitor | About 22,000 uF total for shared four-channel bus, 50 V, ripple-current rated | Reduces rectified bus ripple before PWM driver and gives voltage headroom above worst no-load bus. |
+| T1 | Certified safety-isolating AC transformer supply | Four isolated 12 V AC, 2.5 A to 3 A secondaries or four certified supplies | Keeps mains outside the project and gives each output a bounded energy source. |
+| SWMAIN | Main low-voltage power switch | DPST 12 V AC switch rated above selected transformer current and inrush | Provides physical power isolation on the isolated low-voltage side without switching mains in the educational PCB. |
+| F1 | Fuse or PPTC | Per-channel protection selected around the 2.5 A channel limit, plus transformer-side input protection | Limits fault energy from transformer, wiring, and derailments/stalls. |
+| BR1-BR4 | Bridge rectifiers | At least 6 A per isolated channel | Rectifies each transformer secondary with thermal and startup-current margin. |
+| C1 | Electrolytic smoothing capacitor | Per-channel capacitor banks starting around 2,200 uF to 4,700 uF, 50 V, ripple-current rated | Reduces rectified bus ripple before PWM driver and gives voltage headroom above worst no-load bus. |
 | C2-C5 | Ceramic bypass capacitors | 100 nF near IC supply pins | Controls local high-frequency noise. |
 | TVS1 | TVS diode | Standoff above maximum normal bus, clamp below driver abs max | Suppresses inductive and wiring transients. |
-| U1 | H-bridge motor driver | TI DRV8876 preferred for four-channel fault-aware design; DRV8251A can be evaluated as an alternate | Provides PWM motor drive, current regulation, current feedback, and fault reporting. |
+| U1 | H-bridge motor driver | TI DRV8876 or DRV8251A class, configured for up to 2.5 A/channel and thermally validated | Provides PWM motor drive, current regulation, current feedback, and fault reporting within the standard build envelope. |
 | U2 | LM317 | TO-220 or suitable package with heatsink as calculated | Adjustable positive auxiliary rail. |
 | U3 | Logic regulator | Efficient 5 V buck plus 3.3 V ESP32 regulator, or validated dev-board input regulator | Avoids overheating the ESP32 supply path. |
 | U4 | LM337 | Optional, fitted only for negative-rail experiments | Supports educational analogue experiments without affecting the minimum build. |
@@ -406,7 +473,7 @@ Work:
 - Decide which peripherals need expansion: external I2C ADC for current telemetry and I2C GPIO expansion for panel controls, LEDs, sleep enables, and fault inputs.
 - Produce a hardware block diagram, draft BOM, pin map, current-limit strategy, and fault-handling model.
 - Produce a pre-commit design review covering physical control wiring, software arbitration, debounce, ADC filtering, EMI, boot safety, and per-locomotive PWM profiles.
-- Create a risk register covering mains isolation, low-voltage high-current wiring, capacitor inrush, derailment/short-circuit faults, motor transients, thermal behaviour, firmware boot states, and accidental motion.
+- Create a risk register covering mains isolation, low-voltage track-power wiring, capacitor inrush, derailment/short-circuit faults, motor transients, thermal behaviour, firmware boot states, and accidental motion.
 
 Exit criteria:
 
@@ -539,7 +606,7 @@ Current status as of 2026-07-29: the project is in **Phase 1: Research And Archi
 | Phase | Status | Evidence | Remaining work |
 | --- | --- | --- | --- |
 | Phase 0: Repository Foundation | Complete | GPL-3.0 licence, README, aims, background, design stipulations, trusted sources, hardware direction, development log. | Add contribution conventions if external contributors are expected. |
-| Phase 1: Research And Architecture | In progress | Source-backed circuit direction, four-locomotive peak sizing, centre-biased control decision, debounced channel-enable switch decision, draft BOM, circuit diagram, ESP32 pin/peripheral strategy, last-input-wins arbitration model, pre-commit physical/software design-review lessons. | Calculate final DRV8876 VREF/IPROPI values, select exact TVS/fuse/inrush parts after measurements, create formal risk register, produce schematic-ready design. |
+| Phase 1: Research And Architecture | In progress | Source-backed circuit direction, four-channel standard-current sizing, realistic standard build envelope, centre-biased control decision, debounced channel-enable switch decision, draft BOM, circuit diagram, ESP32 pin/peripheral strategy, last-input-wins arbitration model, pre-commit physical/software design-review lessons. | Select and validate the final standard-current driver configuration, calculate current-limit/current-sense values, select exact TVS/fuse/inrush/switch/transformer parts after measurements, create formal risk register, produce schematic-ready design. |
 | Phase 2: PWA Prototype | Not started | PWA goals, TaskIt reference policy, per-channel locomotive profile selection, and acceleration profile requirements are documented. | Choose web stack, create app shell, manifest, service worker, icons, and simulated four-channel UI. |
 | Phase 3: Firmware Prototype | Not started | Firmware requirements, default old-engine PWM profile, per-channel profile persistence, and ramp-generator behaviour are documented. | Choose ESP32 framework, implement web server, PWM state machine, ADC reads, I2C peripherals, safety latch, and persistent config. |
 | Phase 4: Bench Electronics | Not started | Bench-validation checklist exists. | Build one-channel bench prototype, measure bus/regulator/driver behaviour, validate protection, then scale to four channels. |
@@ -547,6 +614,10 @@ Current status as of 2026-07-29: the project is in **Phase 1: Research And Archi
 | Phase 6: Build Documentation And Release | Not started | Documentation outline exists. | Publish build guide, validated BOM, flashing instructions, troubleshooting, compliance checks, and first release tag. |
 
 ## Development Log
+
+### 2026-07-30
+
+- Added a KiCad-ready schematic specification covering sheet hierarchy, net names, connector names, ESP32 pin mappings, I2C device mappings, panel control wiring, and the repeated track-channel sheet layout.
 
 ### 2026-07-29
 
@@ -558,6 +629,7 @@ Current status as of 2026-07-29: the project is in **Phase 1: Research And Archi
 - Added debounced per-channel physical on/off switches and a documented control-arbitration rule: the most recent meaningful PWA or physical throttle command persists, while switch-off, emergency stop, and faults remain safety overrides.
 - Added pre-commit physical/software design-review lessons covering ADC noise, panel wiring, switch bounce, emergency-stop asymmetry, re-enable behaviour, boot-state safety, layered fault handling, PWM motor profiles, and required telemetry.
 - Added the default `Fairly Old OO Motor` boot profile, per-channel PWA locomotive profile selection, and adjustable acceleration/deceleration profile requirements.
+- Confirmed the standard build envelope: four independent 2.5 A channels, one old/unknown locomotive per channel by default, and two measured low-current modern locomotives per channel only as an exception.
 
 ## Licence
 

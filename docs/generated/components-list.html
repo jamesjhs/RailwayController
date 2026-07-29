@@ -1,0 +1,562 @@
+<h1>RailwayController Four-Channel Components List</h1>
+<p>This bill of materials is for the centre-biased physical controller design: four rotary controls, each with centre stop, anti-clockwise reverse, and clockwise forward. It is a draft procurement list for bench prototyping and design validation, not a certified production parts list.</p>
+<p>UK supplier suggestions prioritise established distributors with traceable parts: RS UK, Farnell UK, Mouser UK, DigiKey UK, Rapid Electronics, CPC/Farnell, and The Pi Hut. Equivalent parts are acceptable only when their datasheets meet or exceed the listed ratings.</p>
+<h2>Design Basis</h2>
+<ul>
+<li>Four independent OO-gauge analogue DC track channels.</li>
+<li>Traditional 12 V DC effective track-output target.</li>
+<li>Recommended standard build: four independent channels, one old/unknown locomotive per channel by default, up to two measured low-current modern locomotives per channel only as an explicit exception, and a 2.5 A maximum electronic channel limit.</li>
+<li>Initial firmware current limit should default lower, around 1.5 A per channel, until each locomotive and channel have been measured during bench testing.</li>
+<li>The bill of materials deliberately excludes any output mode beyond the standard channel limit because higher loads raise short-circuit energy, wiring heat, switchgear cost, and enclosure complexity beyond the intended educational build.</li>
+<li>Prefer per-channel transformer secondaries or certified supplies, fusing, rectification, driver protection, wiring, and terminals so a fault remains local to one channel.</li>
+<li>ESP32 ADC1 pins dedicated to the four centre-biased throttles so Wi-Fi remains reliable.</li>
+<li>Current-sense telemetry routed through an external I2C ADC because ESP32 ADC2 is shared with Wi-Fi.</li>
+<li>Panel LEDs, debounced channel switches, buttons, driver sleep controls, and fault inputs routed through I2C GPIO expanders to keep ESP32 boot-strapping pins away from panel wiring.</li>
+</ul>
+<h2>Main Controller</h2>
+<table>
+<thead>
+<tr>
+<th>Qty</th>
+<th>Reference</th>
+<th>Component</th>
+<th>Suggested part/specification</th>
+<th>Suggested UK suppliers</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>MCU1</td>
+<td>ESP32 WROOM development board</td>
+<td>ESP32-DevKitC or ESP32-WROOM DevKit v1 with exposed GPIO32-GPIO35</td>
+<td>RS UK, The Pi Hut, Pimoroni, Mouser UK, DigiKey UK</td>
+<td>Use 3.3 V GPIO only. Do not use ESP32 ADC2 for live throttle controls while Wi-Fi is active.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>ADC1</td>
+<td>External I2C ADC module or IC</td>
+<td>ADS1015 or ADS1115, 4-channel, 3.3 V compatible</td>
+<td>The Pi Hut, Pimoroni, Mouser UK, DigiKey UK, RS UK</td>
+<td>Reads four motor-current feedback signals. ADS1015 is faster; ADS1115 is higher resolution.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>IOX1-IOX2</td>
+<td>I2C GPIO expanders</td>
+<td>MCP23017, 16-bit, 3.3 V compatible, configured with different I2C addresses</td>
+<td>RS UK, Farnell UK, Mouser UK, DigiKey UK, The Pi Hut</td>
+<td>Handles LEDs, debounced switches/buttons, channel nSLEEP controls, and nFAULT inputs without using ESP32 boot-strapping pins.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>PCB1</td>
+<td>Prototype PCB or custom PCB</td>
+<td>2 oz copper preferred for power areas, or separate control PCB plus bus wiring</td>
+<td>JLCPCB, PCBWay, Aisler, local UK PCB services</td>
+<td>Keep track-power routes short, wide, and mechanically secure. Breadboard only the logic, never the track-power path.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>ENC1</td>
+<td>Enclosure</td>
+<td>Vented ABS or polycarbonate enclosure with space for transformer, heatsinks, wiring, and strain relief</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>If mains transformer is inside, use proper cord grip, fuse holder, earth/insulation practice, and competent-person assembly.</td>
+</tr>
+</tbody></table>
+<h2>Low-Voltage Power Input</h2>
+<p>Preferred educational build: use a certified external or enclosed safety-isolating transformer and keep mains away from the controller PCB. If an open-frame or toroidal transformer is mounted inside the enclosure, mains wiring must be treated as a separate certified/competent build activity.</p>
+<table>
+<thead>
+<tr>
+<th>Qty</th>
+<th>Reference</th>
+<th>Component</th>
+<th>Suggested part/specification</th>
+<th>Suggested UK suppliers</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 build set</td>
+<td>T1</td>
+<td>Safety-isolating AC transformer supply</td>
+<td>Recommended standard build: 4 x isolated 12 V AC / 2.5-3 A channel supplies or secondaries, using certified external/enclosed supplies where practical.</td>
+<td>Farnell UK, RS UK</td>
+<td>Include the transformer in the documented parts list. Mains must remain inside a certified external/enclosed transformer or be assembled only by a competent person. Avoid a large shared supply; per-channel isolated supplies keep faults and heat local.</td>
+</tr>
+<tr>
+<td>1 build set</td>
+<td>F0/FAC1-FAC4</td>
+<td>Low-voltage AC input fuses</td>
+<td>2.5-3.15 A per channel, selected to suit the transformer secondary, switch, rectifier, wiring, and driver current limit.</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>Use proper fuse holders. Put protection close to the incoming supply or each secondary. Per-channel fusing is mandatory.</td>
+</tr>
+<tr>
+<td>1 build set</td>
+<td>NTC1/NTC4</td>
+<td>Inrush limiter</td>
+<td>Low-voltage NTC or pre-charge resistor/relay sized for the chosen per-channel bus capacitance</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Required because the smoothing capacitors can draw a large charging surge. Validate cold and hot restart behaviour.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>SWMAIN</td>
+<td>Main low-voltage power switch</td>
+<td>DPST 12 V AC, 15 A minimum, with a suitable inrush rating for the selected transformer and capacitor bank.</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>Switch isolated secondary power before the bridge rectifier. Do not route mains through the educational PCB. If using four separate external supplies, use a switch arrangement that disconnects all isolated low-voltage feeds together.</td>
+</tr>
+<tr>
+<td>1 build set</td>
+<td>JAC1/JAC4</td>
+<td>AC input connectors</td>
+<td>Touch-safe 2-way terminal or locking connector, 5 A minimum per channel, 50 V minimum.</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>Use strain relief and label clearly as isolated low-voltage AC. Use proper crimped or ferruled terminations.</td>
+</tr>
+</tbody></table>
+<h2>Rectifier And DC Bus</h2>
+<table>
+<thead>
+<tr>
+<th>Qty</th>
+<th>Reference</th>
+<th>Component</th>
+<th>Suggested part/specification</th>
+<th>Suggested UK suppliers</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4 preferred</td>
+<td>BR1-BR4</td>
+<td>Bridge rectifiers</td>
+<td>One 6 A or larger bridge per 2.5-3 A channel supply.</td>
+<td>Farnell UK, RS UK, Mouser UK, DigiKey UK</td>
+<td>Per-channel rectification is preferred because faults and heat stay local to one channel. Mount and heatsink according to the rectifier datasheet and measured load.</td>
+</tr>
+<tr>
+<td>build-calculated</td>
+<td>Cbulk</td>
+<td>Bulk electrolytic capacitors</td>
+<td>Recommended standard build: local per-channel capacitance sized from driver datasheet and bench ripple measurements, typically starting around 2,200 uF to 4,700 uF per channel at 50 V.</td>
+<td>Farnell UK, RS UK, Mouser UK, DigiKey UK</td>
+<td>More capacitance increases inrush. Validate ripple current, discharge time, rectifier heating, and switch stress before increasing capacitance.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Cvm1-Cvm4</td>
+<td>Local H-bridge electrolytic capacitors</td>
+<td>470 uF to 1,000 uF, 50 V, low ESR</td>
+<td>Farnell UK, RS UK, Mouser UK, DigiKey UK</td>
+<td>Place near each motor driver VM/GND input. Check driver datasheet recommendations.</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Cdec</td>
+<td>Ceramic decoupling capacitors</td>
+<td>100 nF, X7R, 50 V</td>
+<td>Farnell UK, RS UK, Mouser UK, DigiKey UK</td>
+<td>One near each IC supply plus extras across bus/control rails.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>TVS1</td>
+<td>DC bus TVS diode</td>
+<td>600 W or higher, standoff above worst normal bus, clamp below motor-driver absolute maximum</td>
+<td>Littelfuse/Vishay parts via Farnell UK, RS UK, Mouser UK, DigiKey UK</td>
+<td>For a 12 V AC transformer with possible 21 V no-load bus, select after measuring the actual bus. Candidate class: SMBJ/SMCJ around 24 V standoff, validated by datasheet.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Rbleed1</td>
+<td>Bus bleed resistor</td>
+<td>4.7 kOhm to 10 kOhm, 1 W or higher</td>
+<td>Farnell UK, RS UK, Mouser UK</td>
+<td>Discharges bulk capacitors after power-off. Confirm temperature and discharge time.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>LEDBUS</td>
+<td>DC bus indicator LED</td>
+<td>LED plus 2.2 kOhm to 4.7 kOhm resistor, rated for bus voltage</td>
+<td>RS UK, Farnell UK, Rapid Electronics</td>
+<td>Shows bus charged. Use calculated resistor power.</td>
+</tr>
+</tbody></table>
+<h2>Four Track Output Channels</h2>
+<table>
+<thead>
+<tr>
+<th>Qty</th>
+<th>Reference</th>
+<th>Component</th>
+<th>Suggested part/specification</th>
+<th>Suggested UK suppliers</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4</td>
+<td>U1-U4</td>
+<td>Protected H-bridge motor driver</td>
+<td>TI DRV8876 or DRV8251A class protected H-bridge, configured for up to 2.5 A/channel and thermally validated.</td>
+<td>Mouser UK, DigiKey UK, Farnell UK, RS UK where stocked</td>
+<td>Suitable for one old/unknown locomotive per channel, or two measured low-current modern locomotives only when combined current remains safely below the configured limit.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>FCH1-FCH4</td>
+<td>Per-channel output fuse/PPTC or blade fuse</td>
+<td>Selected around the 2.5 A channel limit and below wiring, connector, transformer, and driver limits.</td>
+<td>Littelfuse parts via RS UK, Farnell UK, Mouser UK, DigiKey UK</td>
+<td>Mandatory per channel. Do not rely on shared transformer/input protection to clear derailments or a stalled locomotive pair.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>JTRK1-JTRK4</td>
+<td>Track output terminal block</td>
+<td>5 A minimum, 50 V minimum, touch-safe, with strain relief.</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>One pair per track/channel. Track outputs need real terminals, not breadboard, Dupont, or light PCB headers.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Rvref trim / current-limit config</td>
+<td>Current-limit setting network</td>
+<td>Fixed resistor, multi-turn trimmer, DIP setting, or module configuration calculated from the chosen driver/module datasheet</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Set hardware current regulation. Do not rely on firmware for primary current limiting.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Ciprop</td>
+<td>Current-sense filter capacitor</td>
+<td>1 nF to 10 nF, C0G/X7R</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Forms RC filter for IPROPI before external ADC. Validate against response time.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Riprop</td>
+<td>Current-sense filter resistor</td>
+<td>1 kOhm, 1 percent</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Protects ADC input and forms low-pass filter.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Cfault</td>
+<td>Fault-line filter capacitor</td>
+<td>1 nF to 10 nF</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Optional; keep nFAULT response fast enough.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Rfault</td>
+<td>Fault pull-up resistor</td>
+<td>10 kOhm to 3.3 V</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Use if the selected driver fault pin is open-drain.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Rin</td>
+<td>ESP32-to-driver input resistors</td>
+<td>100 Ohm to 330 Ohm series</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Reduces ringing and protects GPIO during development.</td>
+</tr>
+</tbody></table>
+<h2>Centre-Biased Physical Controls</h2>
+<table>
+<thead>
+<tr>
+<th>Qty</th>
+<th>Reference</th>
+<th>Component</th>
+<th>Suggested part/specification</th>
+<th>Suggested UK suppliers</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4</td>
+<td>RV1-RV4</td>
+<td>Centre-detent throttle potentiometer</td>
+<td>10 kOhm linear, 1-turn, centre detent, panel or PCB mount</td>
+<td>Farnell UK Bourns PTV09A-4225F-B103, RS UK Bourns/RS PRO centre-detent pots, Mouser UK Bourns centre-detent range, Rapid Online Alps 10k detent pot</td>
+<td>Wire as voltage dividers from 3.3 V to GND, wiper into ADC1. Centre detent becomes stop. Firmware should ignore small ADC noise and only let the pot retake authority after deliberate movement beyond the takeover threshold.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Rpot1-Rpot4</td>
+<td>Wiper protection resistor</td>
+<td>1 kOhm, 1 percent</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Series resistor between wiper and ESP32 ADC pin.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Cpot1-Cpot4</td>
+<td>ADC input filter capacitor</td>
+<td>100 nF, X7R, 16 V or higher</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>From ESP32 ADC pin to GND for low-pass filtering of wiper noise.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>KNOB1-KNOB4</td>
+<td>Knobs</td>
+<td>6 mm D-shaft or matching shaft knob with centre marking</td>
+<td>RS UK, Farnell UK, Rapid Electronics, CPC/Farnell</td>
+<td>Use clear tactile/visual centre line.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>SWSTOP</td>
+<td>Emergency stop</td>
+<td>Latching mushroom or prominent maintained pushbutton, low-voltage contacts</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>Wire to ESP32 input and optionally to driver enable/shutdown logic.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>SWEN</td>
+<td>Track enable switch</td>
+<td>Guarded toggle or key switch, low-voltage contacts</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>Prevents surprise movement after boot/configuration.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SWCH1-SWCH4</td>
+<td>Channel enable switches</td>
+<td>Maintained SPST or SPDT toggle switch, low-voltage logic contacts</td>
+<td>RS UK, Farnell UK, CPC/Farnell, Rapid Electronics</td>
+<td>One physical on/off switch per channel. OFF forces channel stop. ON permits the most recent non-switch PWA or physical throttle command after debounce and safety checks.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>SWSETUP</td>
+<td>Wi-Fi setup button</td>
+<td>Momentary pushbutton</td>
+<td>RS UK, Farnell UK, Rapid Electronics</td>
+<td>Enters setup AP/provisioning mode.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Rsw</td>
+<td>Switch debounce resistors</td>
+<td>10 kOhm, 1 percent or 5 percent</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Pull-up or pull-down resistors for four channel switches, master enable, and Wi-Fi setup. Use a wiring convention where an open or broken switch input is interpreted as disabled where practical.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Csw</td>
+<td>Switch debounce capacitors</td>
+<td>100 nF, X7R, 16 V or higher</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>From switch input to GND for RC debounce/noise suppression. Firmware should still require a stable input for about 25 ms to 50 ms.</td>
+</tr>
+</tbody></table>
+<h2>Indicators</h2>
+<table>
+<thead>
+<tr>
+<th>Qty</th>
+<th>Reference</th>
+<th>Component</th>
+<th>Suggested part/specification</th>
+<th>Suggested UK suppliers</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>LED5V</td>
+<td>Logic power LED</td>
+<td>Green LED, panel or PCB</td>
+<td>RS UK, Farnell UK, Rapid Electronics</td>
+<td>Shows controller logic power.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>LEDWIFI</td>
+<td>Wi-Fi status LED</td>
+<td>Blue LED, panel or PCB</td>
+<td>RS UK, Farnell UK, Rapid Electronics</td>
+<td>Blink/solid patterns defined in firmware.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LEDCH1-LEDCH4</td>
+<td>Channel on/enabled LEDs</td>
+<td>Green LEDs, panel or PCB</td>
+<td>RS UK, Farnell UK, Rapid Electronics</td>
+<td>Indicates debounced channel switch state and firmware-enabled channel state. Reuses the existing GPIO-expander channel LED allocation; no additional core IC is needed.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>LEDFLT1-LEDFLT4</td>
+<td>Channel fault LEDs</td>
+<td>Red LEDs, panel or PCB</td>
+<td>RS UK, Farnell UK, Rapid Electronics</td>
+<td>Prefer direct indication from each driver nFAULT line through a suitable transistor or buffered LED circuit, while the same nFAULT line is also read by the MCP23017.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Rled</td>
+<td>LED resistors</td>
+<td>1 kOhm for 3.3 V GPIO LEDs, adjust for chosen LED current</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Keep ESP32 GPIO LED current modest.</td>
+</tr>
+</tbody></table>
+<h2>Logic Power And Regulation</h2>
+<table>
+<thead>
+<tr>
+<th>Qty</th>
+<th>Reference</th>
+<th>Component</th>
+<th>Suggested part/specification</th>
+<th>Suggested UK suppliers</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>REG5V</td>
+<td>Buck regulator</td>
+<td>5 V, 1 A or higher, input at least 30 V, preferably 36 V or higher</td>
+<td>Pololu via Pimoroni/The Pi Hut, RS UK, Farnell UK, Mouser UK</td>
+<td>Preferred for ESP32 efficiency. Feed ESP32 5 V/VIN according to board documentation.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>ULM317</td>
+<td>LM317 auxiliary regulator</td>
+<td>LM317T or equivalent TO-220</td>
+<td>RS UK, Farnell UK, Mouser UK, DigiKey UK</td>
+<td>Optional low-current adjustable auxiliary rail, typically 9-10 V from this bus unless bench measurements prove 12 V regulation has enough dropout margin. Heatsink from calculation.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>ULM337</td>
+<td>LM337 negative regulator</td>
+<td>LM337T or equivalent TO-220</td>
+<td>RS UK, Farnell UK, Mouser UK, DigiKey UK</td>
+<td>Optional/DNP for later analogue experiments. Not needed for centre-biased pot throttles.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Dreg</td>
+<td>Regulator protection diodes</td>
+<td>1N400x or 1N5819, as required by LM317/LM337 datasheet</td>
+<td>RS UK, Farnell UK, Rapid Electronics</td>
+<td>Protects regulator during capacitor discharge.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Creg</td>
+<td>Regulator capacitors</td>
+<td>Values per regulator/buck datasheets</td>
+<td>RS UK, Farnell UK, Mouser UK</td>
+<td>Use manufacturer layout guidance.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>HSreg</td>
+<td>Heatsinks</td>
+<td>TO-220 clip-on or bolted heatsink as calculated</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>Required if linear regulator dissipation is significant.</td>
+</tr>
+</tbody></table>
+<h2>Interconnect, Protection, And Build Hardware</h2>
+<table>
+<thead>
+<tr>
+<th>Qty</th>
+<th>Reference</th>
+<th>Component</th>
+<th>Suggested part/specification</th>
+<th>Suggested UK suppliers</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 set</td>
+<td>WIREPWR</td>
+<td>Power wire</td>
+<td>1.0 mm2 to 1.5 mm2 stranded equipment wire for channel power paths, or another gauge justified by current, length, and installation method</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>Size by current, length, temperature, and enclosure conditions. Keep channel power returns separate until the intended star point.</td>
+</tr>
+<tr>
+<td>1 set</td>
+<td>WIRELOGIC</td>
+<td>Logic wire</td>
+<td>22-26 AWG stranded wire or ribbon cable</td>
+<td>RS UK, Farnell UK, Rapid Electronics</td>
+<td>Keep separate from motor wiring where practical.</td>
+</tr>
+<tr>
+<td>1 set</td>
+<td>TERM</td>
+<td>Ferrules/crimps</td>
+<td>Bootlace ferrules, spade/FASTON terminals for bridge rectifier, crimp housings</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>Avoid loose stranded wire in screw terminals.</td>
+</tr>
+<tr>
+<td>1 set</td>
+<td>MOUNT</td>
+<td>Mounting hardware</td>
+<td>Standoffs, insulating washers, transformer mounting kit, bridge/heatsink compound</td>
+<td>RS UK, Farnell UK, CPC/Farnell</td>
+<td>Keep clearance around transformer and hot parts.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>LABELS</td>
+<td>Safety and channel labels</td>
+<td>Printed labels or engraved panel markings</td>
+<td>Any UK print supplier</td>
+<td>Mark low-voltage AC input, track outputs, channel numbers, stop, and Wi-Fi setup.</td>
+</tr>
+</tbody></table>
+<h2>Suggested Supplier Strategy</h2>
+<ul>
+<li>Use Farnell UK or RS UK for transformer, enclosure, terminals, fuses, bridge rectifier, wiring, and safety-related mechanical parts.</li>
+<li>Use Mouser UK or DigiKey UK for TI motor-driver ICs, precision passives, TVS diodes, and current-sense parts when UK catalogue stock is thin.</li>
+<li>Use The Pi Hut, Pimoroni, or RS UK for ESP32 development boards and small prototyping modules.</li>
+<li>Use Rapid Electronics or CPC/Farnell for knobs, panel LEDs, switches, stripboard/prototyping supplies, and educational spares.</li>
+</ul>
+<h2>Source References</h2>
+<ul>
+<li>Espressif ESP32-DevKitC documentation: <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html">https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html</a></li>
+<li>Texas Instruments DRV8876 datasheet: <a href="https://www.ti.com/lit/ds/symlink/drv8876.pdf">https://www.ti.com/lit/ds/symlink/drv8876.pdf</a></li>
+<li>Texas Instruments DRV8251A product page/datasheet: <a href="https://www.ti.com/product/DRV8251A">https://www.ti.com/product/DRV8251A</a></li>
+<li>Texas Instruments ADS1015 datasheet: <a href="https://www.ti.com/lit/ds/symlink/ads1015.pdf">https://www.ti.com/lit/ds/symlink/ads1015.pdf</a></li>
+<li>Texas Instruments ADS1115 datasheet: <a href="https://www.ti.com/lit/ds/symlink/ads1115.pdf">https://www.ti.com/lit/ds/symlink/ads1115.pdf</a></li>
+<li>Microchip MCP23017 product page/datasheet: <a href="https://www.microchip.com/en-us/product/mcp23017">https://www.microchip.com/en-us/product/mcp23017</a></li>
+<li>RS UK MCP23017 example: <a href="https://uk.rs-online.com/web/p/io-expanders/0403806">https://uk.rs-online.com/web/p/io-expanders/0403806</a></li>
+<li>Farnell UK toroidal transformers: <a href="https://uk.farnell.com/c/transformers/toroidal-power-transformers">https://uk.farnell.com/c/transformers/toroidal-power-transformers</a></li>
+<li>Farnell UK Multicomp 160 VA 2 x 12 V example: <a href="https://uk.farnell.com/c/transformers/toroidal-power-transformers?power-rating=160va">https://uk.farnell.com/c/transformers/toroidal-power-transformers?power-rating=160va</a></li>
+<li>RS UK 30 VA 2 x 12 V EN 61558 transformer example: <a href="https://uk.rs-online.com/web/p/toroidal-transformers/6718934">https://uk.rs-online.com/web/p/toroidal-transformers/6718934</a></li>
+<li>Farnell UK KBPC2504 bridge rectifier example: <a href="https://uk.farnell.com/multicomp-pro/kbpc2504/diode-bridge-rect-1-ph-400v-module/dp/2675387">https://uk.farnell.com/multicomp-pro/kbpc2504/diode-bridge-rect-1-ph-400v-module/dp/2675387</a></li>
+<li>Farnell UK Panasonic 2,200 uF 50 V capacitor example: <a href="https://uk.farnell.com/panasonic/eca1hm222e/cap-alumn-elec-2200uf-50vdc-radial/dp/4703942">https://uk.farnell.com/panasonic/eca1hm222e/cap-alumn-elec-2200uf-50vdc-radial/dp/4703942</a></li>
+<li>Farnell UK Bourns 10 kOhm centre-detent potentiometer example: <a href="https://uk.farnell.com/bourns/ptv09a-4225f-b103/potentiometer-10k-0-05w-20-panel/dp/2663537">https://uk.farnell.com/bourns/ptv09a-4225f-b103/potentiometer-10k-0-05w-20-panel/dp/2663537</a></li>
+<li>RS UK potentiometer catalogue/example: <a href="https://uk.rs-online.com/web/p/potentiometers/7377833">https://uk.rs-online.com/web/p/potentiometers/7377833</a></li>
+<li>Littelfuse TVS diode guidance: <a href="https://www.littelfuse.com/assetdocs/tvs-diode-overview-application-note?assetguid=26685cec-30be-4b68-b9f2-6956384c9129">https://www.littelfuse.com/assetdocs/tvs-diode-overview-application-note?assetguid=26685cec-30be-4b68-b9f2-6956384c9129</a></li>
+<li>Littelfuse PolySwitch resettable PPTC devices: <a href="https://www.littelfuse.com/products/fuses-overcurrent-protection/polyswitch-resettable-pptc-devices">https://www.littelfuse.com/products/fuses-overcurrent-protection/polyswitch-resettable-pptc-devices</a></li>
+</ul>

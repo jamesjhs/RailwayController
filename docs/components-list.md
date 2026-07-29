@@ -8,9 +8,10 @@ UK supplier suggestions prioritise established distributors with traceable parts
 
 - Four independent OO-gauge analogue DC track channels.
 - Traditional 12 V DC effective track-output target.
-- Worst-case starting allowance: four older loaded locomotives at 2.0 A each.
-- Electronic per-channel current limit target: 2.5 A maximum until measured locomotive data proves a lower value is sufficient.
-- Shared low-voltage power path rated for at least 15 A, with a 25 A bridge rectifier and 50 V DC bus components.
+- Recommended standard build: four independent channels, one old/unknown locomotive per channel by default, up to two measured low-current modern locomotives per channel only as an explicit exception, and a 2.5 A maximum electronic channel limit.
+- Initial firmware current limit should default lower, around 1.5 A per channel, until each locomotive and channel have been measured during bench testing.
+- The bill of materials deliberately excludes any output mode beyond the standard channel limit because higher loads raise short-circuit energy, wiring heat, switchgear cost, and enclosure complexity beyond the intended educational build.
+- Prefer per-channel transformer secondaries or certified supplies, fusing, rectification, driver protection, wiring, and terminals so a fault remains local to one channel.
 - ESP32 ADC1 pins dedicated to the four centre-biased throttles so Wi-Fi remains reliable.
 - Current-sense telemetry routed through an external I2C ADC because ESP32 ADC2 is shared with Wi-Fi.
 - Panel LEDs, debounced channel switches, buttons, driver sleep controls, and fault inputs routed through I2C GPIO expanders to keep ESP32 boot-strapping pins away from panel wiring.
@@ -22,7 +23,7 @@ UK supplier suggestions prioritise established distributors with traceable parts
 | 1 | MCU1 | ESP32 WROOM development board | ESP32-DevKitC or ESP32-WROOM DevKit v1 with exposed GPIO32-GPIO35 | RS UK, The Pi Hut, Pimoroni, Mouser UK, DigiKey UK | Use 3.3 V GPIO only. Do not use ESP32 ADC2 for live throttle controls while Wi-Fi is active. |
 | 1 | ADC1 | External I2C ADC module or IC | ADS1015 or ADS1115, 4-channel, 3.3 V compatible | The Pi Hut, Pimoroni, Mouser UK, DigiKey UK, RS UK | Reads four motor-current feedback signals. ADS1015 is faster; ADS1115 is higher resolution. |
 | 2 | IOX1-IOX2 | I2C GPIO expanders | MCP23017, 16-bit, 3.3 V compatible, configured with different I2C addresses | RS UK, Farnell UK, Mouser UK, DigiKey UK, The Pi Hut | Handles LEDs, debounced switches/buttons, channel nSLEEP controls, and nFAULT inputs without using ESP32 boot-strapping pins. |
-| 1 | PCB1 | Prototype PCB or custom PCB | 2 oz copper preferred for power areas, or separate control PCB plus bus wiring | JLCPCB, PCBWay, Aisler, local UK PCB services | Keep high-current motor routes short and wide. Breadboard only the logic, never the track-power path. |
+| 1 | PCB1 | Prototype PCB or custom PCB | 2 oz copper preferred for power areas, or separate control PCB plus bus wiring | JLCPCB, PCBWay, Aisler, local UK PCB services | Keep track-power routes short, wide, and mechanically secure. Breadboard only the logic, never the track-power path. |
 | 1 | ENC1 | Enclosure | Vented ABS or polycarbonate enclosure with space for transformer, heatsinks, wiring, and strain relief | RS UK, Farnell UK, CPC/Farnell | If mains transformer is inside, use proper cord grip, fuse holder, earth/insulation practice, and competent-person assembly. |
 
 ## Low-Voltage Power Input
@@ -31,18 +32,18 @@ Preferred educational build: use a certified external or enclosed safety-isolati
 
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | T1 | Safety-isolating transformer | 230 V primary, 2 x 12 V secondary, 160 VA, EN 61558 class; or 4 x 12 V / 30 VA isolated secondaries | Farnell UK, RS UK | A 160 VA 2 x 12 V toroidal provides generous shared capacity. Four smaller 30 VA transformers give better per-channel energy isolation. |
-| 1 | F0 | Low-voltage AC input fuse | 10 A slow-blow for shared 12 V AC feed, or 2.5-3.15 A per channel/secondary | RS UK, Farnell UK, CPC/Farnell | Size to transformer and wiring. Use a proper fuse holder. |
-| 1 | NTC1 | Inrush limiter | Low-voltage NTC or pre-charge resistor/relay sized for 22,000 uF bus capacitance | RS UK, Farnell UK, Mouser UK | Required because the bulk capacitor bank can draw a large charging surge. |
-| 1 | SWMAIN | Main low-voltage power switch | 12 V AC/DC, 15 A minimum contact rating | RS UK, Farnell UK, CPC/Farnell | Switch the isolated secondary, not mains, for the beginner-friendly build. |
-| 1 | JAC1 | AC input connector | Touch-safe 2-way terminal or locking low-voltage connector, 15 A minimum | RS UK, Farnell UK, CPC/Farnell | Use strain relief and label clearly as isolated low-voltage AC. |
+| 1 build set | T1 | Safety-isolating AC transformer supply | Recommended standard build: 4 x isolated 12 V AC / 2.5-3 A channel supplies or secondaries, using certified external/enclosed supplies where practical. | Farnell UK, RS UK | Include the transformer in the documented parts list. Mains must remain inside a certified external/enclosed transformer or be assembled only by a competent person. Avoid a large shared supply; per-channel isolated supplies keep faults and heat local. |
+| 1 build set | F0/FAC1-FAC4 | Low-voltage AC input fuses | 2.5-3.15 A per channel, selected to suit the transformer secondary, switch, rectifier, wiring, and driver current limit. | RS UK, Farnell UK, CPC/Farnell | Use proper fuse holders. Put protection close to the incoming supply or each secondary. Per-channel fusing is mandatory. |
+| 1 build set | NTC1/NTC4 | Inrush limiter | Low-voltage NTC or pre-charge resistor/relay sized for the chosen per-channel bus capacitance | RS UK, Farnell UK, Mouser UK | Required because the smoothing capacitors can draw a large charging surge. Validate cold and hot restart behaviour. |
+| 1 | SWMAIN | Main low-voltage power switch | DPST 12 V AC, 15 A minimum, with a suitable inrush rating for the selected transformer and capacitor bank. | RS UK, Farnell UK, CPC/Farnell | Switch isolated secondary power before the bridge rectifier. Do not route mains through the educational PCB. If using four separate external supplies, use a switch arrangement that disconnects all isolated low-voltage feeds together. |
+| 1 build set | JAC1/JAC4 | AC input connectors | Touch-safe 2-way terminal or locking connector, 5 A minimum per channel, 50 V minimum. | RS UK, Farnell UK, CPC/Farnell | Use strain relief and label clearly as isolated low-voltage AC. Use proper crimped or ferruled terminations. |
 
 ## Rectifier And DC Bus
 
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | BR1 | Bridge rectifier | KBPC2504 or equivalent, 25 A, 400 V, chassis/heatsink mount | Farnell UK, RS UK, Mouser UK, DigiKey UK | 25 A gives thermal and startup overhead above the 15 A distribution target. |
-| 10 | Cbulk1-Cbulk10 | Bulk electrolytic capacitors | 2,200 uF, 50 V, ripple-current rated, low ESR preferred | Farnell UK, RS UK, Mouser UK, DigiKey UK | Ten in parallel gives about 22,000 uF total and spreads ripple current. |
+| 4 preferred | BR1-BR4 | Bridge rectifiers | One 6 A or larger bridge per 2.5-3 A channel supply. | Farnell UK, RS UK, Mouser UK, DigiKey UK | Per-channel rectification is preferred because faults and heat stay local to one channel. Mount and heatsink according to the rectifier datasheet and measured load. |
+| build-calculated | Cbulk | Bulk electrolytic capacitors | Recommended standard build: local per-channel capacitance sized from driver datasheet and bench ripple measurements, typically starting around 2,200 uF to 4,700 uF per channel at 50 V. | Farnell UK, RS UK, Mouser UK, DigiKey UK | More capacitance increases inrush. Validate ripple current, discharge time, rectifier heating, and switch stress before increasing capacitance. |
 | 4 | Cvm1-Cvm4 | Local H-bridge electrolytic capacitors | 470 uF to 1,000 uF, 50 V, low ESR | Farnell UK, RS UK, Mouser UK, DigiKey UK | Place near each motor driver VM/GND input. Check driver datasheet recommendations. |
 | 12 | Cdec | Ceramic decoupling capacitors | 100 nF, X7R, 50 V | Farnell UK, RS UK, Mouser UK, DigiKey UK | One near each IC supply plus extras across bus/control rails. |
 | 1 | TVS1 | DC bus TVS diode | 600 W or higher, standoff above worst normal bus, clamp below motor-driver absolute maximum | Littelfuse/Vishay parts via Farnell UK, RS UK, Mouser UK, DigiKey UK | For a 12 V AC transformer with possible 21 V no-load bus, select after measuring the actual bus. Candidate class: SMBJ/SMCJ around 24 V standoff, validated by datasheet. |
@@ -53,10 +54,10 @@ Preferred educational build: use a certified external or enclosed safety-isolati
 
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 4 | U1-U4 | Protected H-bridge motor driver | TI DRV8876, 40 V, 3.5 A class, current regulation, IPROPI current feedback, nFAULT | Mouser UK, DigiKey UK, Farnell UK, RS UK where stocked | Preferred because it provides both current feedback and fault indication. DRV8251A is an alternative if nFAULT is not required. |
-| 4 | FCH1-FCH4 | Per-channel output fuse/PPTC | Hold above measured normal running current; trip/current-limit below wiring and driver limits | Littelfuse parts via RS UK, Farnell UK, Mouser UK, DigiKey UK | Start conservatively; validate with real locomotive stall tests. |
-| 4 | JTRK1-JTRK4 | Track output terminal block | 2-way screw or spring terminal, 5 A minimum, 50 V minimum | RS UK, Farnell UK, CPC/Farnell | One pair per track/channel. |
-| 4 | Rvref trim | Current-limit setting network | Fixed resistor plus multi-turn trimmer, values calculated from DRV8876 datasheet | RS UK, Farnell UK, Mouser UK | Set hardware current regulation. Do not rely on firmware for primary current limiting. |
+| 4 | U1-U4 | Protected H-bridge motor driver | TI DRV8876 or DRV8251A class protected H-bridge, configured for up to 2.5 A/channel and thermally validated. | Mouser UK, DigiKey UK, Farnell UK, RS UK where stocked | Suitable for one old/unknown locomotive per channel, or two measured low-current modern locomotives only when combined current remains safely below the configured limit. |
+| 4 | FCH1-FCH4 | Per-channel output fuse/PPTC or blade fuse | Selected around the 2.5 A channel limit and below wiring, connector, transformer, and driver limits. | Littelfuse parts via RS UK, Farnell UK, Mouser UK, DigiKey UK | Mandatory per channel. Do not rely on shared transformer/input protection to clear derailments or a stalled locomotive pair. |
+| 4 | JTRK1-JTRK4 | Track output terminal block | 5 A minimum, 50 V minimum, touch-safe, with strain relief. | RS UK, Farnell UK, CPC/Farnell | One pair per track/channel. Track outputs need real terminals, not breadboard, Dupont, or light PCB headers. |
+| 4 | Rvref trim / current-limit config | Current-limit setting network | Fixed resistor, multi-turn trimmer, DIP setting, or module configuration calculated from the chosen driver/module datasheet | RS UK, Farnell UK, Mouser UK | Set hardware current regulation. Do not rely on firmware for primary current limiting. |
 | 4 | Ciprop | Current-sense filter capacitor | 1 nF to 10 nF, C0G/X7R | RS UK, Farnell UK, Mouser UK | Forms RC filter for IPROPI before external ADC. Validate against response time. |
 | 4 | Riprop | Current-sense filter resistor | 1 kOhm, 1 percent | RS UK, Farnell UK, Mouser UK | Protects ADC input and forms low-pass filter. |
 | 4 | Cfault | Fault-line filter capacitor | 1 nF to 10 nF | RS UK, Farnell UK, Mouser UK | Optional; keep nFAULT response fast enough. |
@@ -84,7 +85,7 @@ Preferred educational build: use a certified external or enclosed safety-isolati
 | --- | --- | --- | --- | --- | --- |
 | 1 | LED5V | Logic power LED | Green LED, panel or PCB | RS UK, Farnell UK, Rapid Electronics | Shows controller logic power. |
 | 1 | LEDWIFI | Wi-Fi status LED | Blue LED, panel or PCB | RS UK, Farnell UK, Rapid Electronics | Blink/solid patterns defined in firmware. |
-| 4 | LEDACT1-LEDACT4 | Channel active LEDs | Green LEDs, panel or PCB | RS UK, Farnell UK, Rapid Electronics | Indicates channel enabled / PWM output active. |
+| 4 | LEDCH1-LEDCH4 | Channel on/enabled LEDs | Green LEDs, panel or PCB | RS UK, Farnell UK, Rapid Electronics | Indicates debounced channel switch state and firmware-enabled channel state. Reuses the existing GPIO-expander channel LED allocation; no additional core IC is needed. |
 | 4 | LEDFLT1-LEDFLT4 | Channel fault LEDs | Red LEDs, panel or PCB | RS UK, Farnell UK, Rapid Electronics | Prefer direct indication from each driver nFAULT line through a suitable transistor or buffered LED circuit, while the same nFAULT line is also read by the MCP23017. |
 | 10 | Rled | LED resistors | 1 kOhm for 3.3 V GPIO LEDs, adjust for chosen LED current | RS UK, Farnell UK, Mouser UK | Keep ESP32 GPIO LED current modest. |
 
@@ -103,7 +104,7 @@ Preferred educational build: use a certified external or enclosed safety-isolati
 
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 set | WIREPWR | Power wire | 1.0 mm2 to 1.5 mm2 stranded equipment wire for shared bus; smaller per-channel wire only if rated | RS UK, Farnell UK, CPC/Farnell | Size by current, length, temperature, and enclosure conditions. |
+| 1 set | WIREPWR | Power wire | 1.0 mm2 to 1.5 mm2 stranded equipment wire for channel power paths, or another gauge justified by current, length, and installation method | RS UK, Farnell UK, CPC/Farnell | Size by current, length, temperature, and enclosure conditions. Keep channel power returns separate until the intended star point. |
 | 1 set | WIRELOGIC | Logic wire | 22-26 AWG stranded wire or ribbon cable | RS UK, Farnell UK, Rapid Electronics | Keep separate from motor wiring where practical. |
 | 1 set | TERM | Ferrules/crimps | Bootlace ferrules, spade/FASTON terminals for bridge rectifier, crimp housings | RS UK, Farnell UK, CPC/Farnell | Avoid loose stranded wire in screw terminals. |
 | 1 set | MOUNT | Mounting hardware | Standoffs, insulating washers, transformer mounting kit, bridge/heatsink compound | RS UK, Farnell UK, CPC/Farnell | Keep clearance around transformer and hot parts. |
