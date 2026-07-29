@@ -6,34 +6,40 @@ This diagram shows the intended electrical architecture for four centre-biased v
 
 ```mermaid
 flowchart LR
-    ACIN["Certified isolated 12 V AC inputs<br/>preferred per-channel supplies/secondaries"]
-    F0["FAC1-FAC4 per-channel<br/>low-voltage AC fuses"]
-    SWMAIN["SWMAIN DPST low-voltage<br/>AC main power switch"]
-    NTC["NTC1 / pre-charge<br/>inrush limiter"]
-    BR["BR1-BR4 per-channel<br/>6 A+ bridge rectifiers"]
-    BUS["VM DC buses<br/>approx. 16-21 V normal<br/>kept local per channel"]
-    CBANK["Cbulk per-channel banks<br/>sized by measurement"]
-    TVS["TVS1 across VM/GND<br/>selected after bus measurement"]
-    BLEED["Rbleed bus discharge"]
+    ACIN["Certified 120 VA toroidal transformer<br/>2 x isolated 12 V secondaries"]
+    F0["FAC1-FAC2 secondary fuses<br/>plus FCH1-FCH4 channel protection"]
+    SWMAIN["SWMAIN 4-pole low-voltage<br/>AC main power switch"]
+    NTC["NTC1-NTC2 / pre-charge<br/>inrush limiters"]
+    BR["BR1-BR2 two-channel<br/>10 A+ bridge rectifiers"]
+    BUSA["VM_BUS_A<br/>channels 1-2<br/>approx. 16-21 V normal"]
+    BUSB["VM_BUS_B<br/>channels 3-4<br/>approx. 16-21 V normal"]
+    CBANK["CbulkA/CbulkB<br/>one bank per two-channel bus"]
+    TVS["TVS1/TVS2 across buses<br/>selected after bus measurement"]
+    BLEED["Rbleed1/Rbleed2<br/>bus discharge"]
     BUCK["REG5V buck regulator<br/>5 V >= 1 A"]
     ESP["ESP32-WROOM DevKit v1<br/>3.3 V logic"]
     ADC["ADS1015/ADS1115 I2C ADC<br/>current telemetry"]
     IOX1["MCP23017 IOX1<br/>nSLEEP, nFAULT, channel LEDs"]
     IOX2["MCP23017 IOX2<br/>debounced switches, buttons, status LEDs"]
 
-    ACIN --> F0 --> SWMAIN --> NTC --> BR --> BUS
-    BUS --> CBANK
-    BUS --> TVS
-    BUS --> BLEED
-    BUS --> BUCK --> ESP
+    ACIN --> F0 --> SWMAIN --> NTC --> BR
+    BR --> BUSA
+    BR --> BUSB
+    BUSA --> CBANK
+    BUSB --> CBANK
+    BUSA --> TVS
+    BUSB --> TVS
+    BUSA --> BLEED
+    BUSB --> BLEED
+    BUSA --> BUCK --> ESP
     ESP <-->|SDA/SCL| ADC
     ESP <-->|SDA/SCL| IOX1
     ESP <-->|SDA/SCL| IOX2
 
-    BUS --> FCH1["FCH1 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV1["U1 protected H-bridge channel 1<br/>DRV8876/DRV8251A class"] --> TRK1["JTRK1 track 1"]
-    BUS --> FCH2["FCH2 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV2["U2 protected H-bridge channel 2<br/>DRV8876/DRV8251A class"] --> TRK2["JTRK2 track 2"]
-    BUS --> FCH3["FCH3 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV3["U3 protected H-bridge channel 3<br/>DRV8876/DRV8251A class"] --> TRK3["JTRK3 track 3"]
-    BUS --> FCH4["FCH4 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV4["U4 protected H-bridge channel 4<br/>DRV8876/DRV8251A class"] --> TRK4["JTRK4 track 4"]
+    BUSA --> FCH1["FCH1 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV1["U1 protected H-bridge channel 1<br/>DRV8876/DRV8251A class"] --> TRK1["JTRK1 track 1"]
+    BUSA --> FCH2["FCH2 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV2["U2 protected H-bridge channel 2<br/>DRV8876/DRV8251A class"] --> TRK2["JTRK2 track 2"]
+    BUSB --> FCH3["FCH3 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV3["U3 protected H-bridge channel 3<br/>DRV8876/DRV8251A class"] --> TRK3["JTRK3 track 3"]
+    BUSB --> FCH4["FCH4 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV4["U4 protected H-bridge channel 4<br/>DRV8876/DRV8251A class"] --> TRK4["JTRK4 track 4"]
 
     ESP -->|IN1/IN2 PWM| DRV1
     ESP -->|IN1/IN2 PWM| DRV2
@@ -171,8 +177,9 @@ The standard educational build should be designed around:
 up to 2 measured low-current modern locomotives per channel as an exception
 2.5 A maximum electronic current limit per channel
 1.5 A initial default channel limit until measurements are complete
-4 x isolated 12 V AC / 2.5-3 A supplies or secondaries
-per-channel fusing, rectification, smoothing, driver, and track terminals
+1 x 120 VA, 2 x 12 V toroidal transformer
+one isolated secondary per two channels
+per-secondary rectification/smoothing plus per-channel fusing, driver, and track terminals
 ```
 
 This gives children up to four independently controllable moving groups while keeping short-circuit energy within the intended standard-current design. If two locomotives are placed on one channel, the PWA should require that channel to be marked as `multi-loco`, should show that both locomotives will share the same movement, and should apply a conservative ramp/current profile.

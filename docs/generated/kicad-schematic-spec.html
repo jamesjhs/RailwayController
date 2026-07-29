@@ -89,19 +89,34 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code>AC_CHx_A</code> / <code>AC_CHx_B</code></td>
-<td><code>AC_CH1_A</code></td>
-<td>Isolated low-voltage AC input for one channel</td>
+<td><code>AC_SEC_A1</code> / <code>AC_SEC_A2</code></td>
+<td><code>AC_SEC_A1</code></td>
+<td>First isolated 12 V secondary from the 2 x 12 V toroidal transformer</td>
+</tr>
+<tr>
+<td><code>AC_SEC_B1</code> / <code>AC_SEC_B2</code></td>
+<td><code>AC_SEC_B1</code></td>
+<td>Second isolated 12 V secondary from the 2 x 12 V toroidal transformer</td>
+</tr>
+<tr>
+<td><code>VM_BUS_A</code> / <code>PGND_BUS_A</code></td>
+<td><code>VM_BUS_A</code></td>
+<td>Rectified motor bus for channels 1-2</td>
+</tr>
+<tr>
+<td><code>VM_BUS_B</code> / <code>PGND_BUS_B</code></td>
+<td><code>VM_BUS_B</code></td>
+<td>Rectified motor bus for channels 3-4</td>
 </tr>
 <tr>
 <td><code>VM_CHx</code></td>
 <td><code>VM_CH1</code></td>
-<td>Rectified motor bus positive for one channel</td>
+<td>Per-channel fused motor bus branch</td>
 </tr>
 <tr>
 <td><code>PGND_CHx</code></td>
 <td><code>PGND_CH1</code></td>
-<td>Track-power return for one channel</td>
+<td>Track-power return for one channel, returning to the matching bus star point</td>
 </tr>
 <tr>
 <td><code>TRK_CHx_A</code> / <code>TRK_CHx_B</code></td>
@@ -178,27 +193,15 @@
 </thead>
 <tbody><tr>
 <td><code>JAC1</code></td>
-<td>Channel 1 isolated AC input</td>
+<td>Transformer secondary A input for channels 1-2</td>
 <td>2</td>
-<td>1 <code>AC_CH1_A</code>, 2 <code>AC_CH1_B</code></td>
+<td>1 <code>AC_SEC_A1</code>, 2 <code>AC_SEC_A2</code></td>
 </tr>
 <tr>
 <td><code>JAC2</code></td>
-<td>Channel 2 isolated AC input</td>
+<td>Transformer secondary B input for channels 3-4</td>
 <td>2</td>
-<td>1 <code>AC_CH2_A</code>, 2 <code>AC_CH2_B</code></td>
-</tr>
-<tr>
-<td><code>JAC3</code></td>
-<td>Channel 3 isolated AC input</td>
-<td>2</td>
-<td>1 <code>AC_CH3_A</code>, 2 <code>AC_CH3_B</code></td>
-</tr>
-<tr>
-<td><code>JAC4</code></td>
-<td>Channel 4 isolated AC input</td>
-<td>2</td>
-<td>1 <code>AC_CH4_A</code>, 2 <code>AC_CH4_B</code></td>
+<td>1 <code>AC_SEC_B1</code>, 2 <code>AC_SEC_B2</code></td>
 </tr>
 <tr>
 <td><code>JTRK1</code></td>
@@ -255,9 +258,9 @@
 <td>1 <code>+3V3</code>, 2 <code>GND_LOGIC</code>, 3 <code>ESP_TX0</code>, 4 <code>ESP_RX0</code>, 5 <code>ESP_EN</code>, 6 <code>ESP_IO0_BOOT</code></td>
 </tr>
 </tbody></table>
-<p>Use touch-safe, strain-relieved connectors for <code>JACx</code> and <code>JTRKx</code>. Logic harness connectors should not be mechanically interchangeable with track-power connectors.</p>
+<p>Use touch-safe, strain-relieved connectors for <code>JAC1</code>, <code>JAC2</code>, and <code>JTRKx</code>. Logic harness connectors should not be mechanically interchangeable with track-power connectors.</p>
 <h2>Power Input Sheet</h2>
-<p>Repeat this section for channels 1 to 4.</p>
+<p>Default off-the-shelf build: one 120 VA, 2 x 12 V toroidal transformer feeds two protected DC buses. Secondary A feeds channels 1-2; secondary B feeds channels 3-4.</p>
 <table>
 <thead>
 <tr>
@@ -267,54 +270,64 @@
 </tr>
 </thead>
 <tbody><tr>
-<td><code>JACx</code></td>
-<td>2-pin isolated 12 V AC input</td>
-<td>Pin 1 <code>AC_CHx_A</code>; pin 2 <code>AC_CHx_B</code></td>
+<td><code>JAC1</code> / <code>JAC2</code></td>
+<td>2-pin isolated 12 V AC secondary inputs</td>
+<td><code>JAC1</code> receives <code>AC_SEC_A1/A2</code>; <code>JAC2</code> receives <code>AC_SEC_B1/B2</code></td>
 </tr>
 <tr>
-<td><code>FACx</code></td>
-<td>Per-channel low-voltage AC fuse</td>
-<td>In series with <code>AC_CHx_A</code>, close to connector entry</td>
+<td><code>FAC1</code> / <code>FAC2</code></td>
+<td>Secondary low-voltage AC fuses</td>
+<td>In series with one conductor of each secondary, close to connector entry</td>
 </tr>
 <tr>
 <td><code>SWMAIN</code></td>
 <td>Main DPST or multi-pole low-voltage power switch</td>
-<td>Break all isolated low-voltage AC feeds together before rectification</td>
+<td>Break both conductors of both isolated 12 V secondaries before rectification</td>
 </tr>
 <tr>
-<td><code>NTCx</code></td>
+<td><code>NTC1</code> / <code>NTC2</code></td>
 <td>Inrush limiter or pre-charge element</td>
-<td>In series with the fused, switched AC feed where bench testing confirms placement</td>
+<td>In series with each fused, switched AC feed where bench testing confirms placement</td>
 </tr>
 <tr>
-<td><code>BRx</code></td>
-<td>Bridge rectifier, 6 A or larger</td>
-<td>AC pins to switched <code>AC_CHx_A/B</code>; <code>+</code> to <code>VM_CHx</code>; <code>-</code> to <code>PGND_CHx</code></td>
+<td><code>BR1</code> / <code>BR2</code></td>
+<td>Bridge rectifiers, 10 A or larger</td>
+<td><code>BR1</code> AC pins to secondary A; <code>+</code> to <code>VM_BUS_A</code>; <code>-</code> to <code>PGND_BUS_A</code>. <code>BR2</code> AC pins to secondary B; <code>+</code> to <code>VM_BUS_B</code>; <code>-</code> to <code>PGND_BUS_B</code></td>
 </tr>
 <tr>
-<td><code>CBULKx</code></td>
-<td>Bulk electrolytic capacitor</td>
-<td>Positive to <code>VM_CHx</code>; negative to <code>PGND_CHx</code></td>
+<td><code>CBULK1</code> / <code>CBULK2</code></td>
+<td>Bulk electrolytic capacitor banks</td>
+<td>Positive to matching <code>VM_BUS_A/B</code>; negative to matching <code>PGND_BUS_A/B</code></td>
 </tr>
 <tr>
-<td><code>CBULKx_HF</code></td>
+<td><code>CBULK1_HF</code> / <code>CBULK2_HF</code></td>
 <td>100 nF ceramic bypass</td>
-<td>Across <code>VM_CHx</code> and <code>PGND_CHx</code>, close to rectifier/driver</td>
+<td>Across each bus, close to rectifier/input</td>
 </tr>
 <tr>
-<td><code>TVSx</code></td>
-<td>Motor-bus TVS diode</td>
-<td>Across <code>VM_CHx</code> and <code>PGND_CHx</code>, selected after measuring the bus</td>
+<td><code>TVS1</code> / <code>TVS2</code></td>
+<td>Motor-bus TVS diodes</td>
+<td>Across each bus, selected after measuring the bus</td>
 </tr>
 <tr>
-<td><code>RBLEEDx</code></td>
-<td>Bus bleed resistor</td>
-<td>Across <code>VM_CHx</code> and <code>PGND_CHx</code>, power rating calculated</td>
+<td><code>RBLEED1</code> / <code>RBLEED2</code></td>
+<td>Bus bleed resistors</td>
+<td>Across each bus, power rating calculated</td>
 </tr>
 <tr>
-<td><code>LEDVMx</code></td>
-<td>Optional motor-bus present LED</td>
-<td><code>VM_CHx</code> through calculated resistor and LED to <code>PGND_CHx</code></td>
+<td><code>LEDVM1</code> / <code>LEDVM2</code></td>
+<td>Optional motor-bus present LEDs</td>
+<td>Matching <code>VM_BUS_A/B</code> through calculated resistor and LED to matching <code>PGND_BUS_A/B</code></td>
+</tr>
+<tr>
+<td><code>FCH1</code> / <code>FCH2</code></td>
+<td>Channel 1-2 output fuses/PPTCs</td>
+<td>From <code>VM_BUS_A</code> to <code>VM_CH1</code> / <code>VM_CH2</code>, selected around the protected channel limit</td>
+</tr>
+<tr>
+<td><code>FCH3</code> / <code>FCH4</code></td>
+<td>Channel 3-4 output fuses/PPTCs</td>
+<td>From <code>VM_BUS_B</code> to <code>VM_CH3</code> / <code>VM_CH4</code>, selected around the protected channel limit</td>
 </tr>
 </tbody></table>
 <h2>Logic Power Sheet</h2>

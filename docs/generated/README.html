@@ -116,21 +116,18 @@
 <li>Use an enclosure, strain relief, covered terminals, labelled polarity, heatsinks where required, and ventilation slots around hot components.</li>
 </ul>
 <h3>Power Path</h3>
-<pre><code class="language-text">Certified low-voltage AC transformer
+<pre><code class="language-text">Certified 120 VA, 2 x 12 V low-voltage AC transformer
         |
-        | 12 V AC isolated secondary
-        v
-PCB input fuse or PPTC
+        +---- 12 V secondary A -&gt; fuse/switch -&gt; bridge -&gt; bus A -&gt; channels 1 and 2
         |
-        v
-Bridge rectifier, at least 4 A and at least 100 V reverse rating
+        +---- 12 V secondary B -&gt; fuse/switch -&gt; bridge -&gt; bus B -&gt; channels 3 and 4
+                                      |
+                                      v
+                         Bulk smoothing capacitor bank per bus
         |
-        v
-Bulk smoothing capacitor bank
+        +---- TVS diode across each DC bus
         |
-        +---- TVS diode across DC bus
-        |
-        +---- Motor VM rail to protected H-bridge driver
+        +---- Per-channel fuse/PPTC to protected H-bridge driver
         |
         +---- LM317 regulated auxiliary rail
         |
@@ -138,17 +135,26 @@ Bulk smoothing capacitor bank
 </code></pre>
 <p>Recommended initial values:</p>
 <ul>
-<li><code>F1</code>: 1.5 A to 2.0 A slow-blow fuse or resettable PPTC, selected after measuring worst-case locomotive stall current. Use one fuse per track channel if multiple channels are built.</li>
-<li><code>BR1</code>: 4 A or higher bridge rectifier with generous voltage margin, mounted with copper area or heatsinking suitable for the measured load.</li>
-<li><code>Cbulk</code>: 2,200 uF to 4,700 uF electrolytic capacitor, at least 35 V rating, low ESR preferred, ripple-current rating checked against load current and rectifier frequency.</li>
+<li><code>FAC1</code>/<code>FAC2</code>: one secondary fuse per 12 V winding, selected below the winding, switch, bridge, and wiring limits.</li>
+<li><code>FCH1</code>-<code>FCH4</code>: one per-channel fuse or resettable PPTC, selected around the channel current limit after measuring worst-case locomotive stall current.</li>
+<li><code>BR1</code>/<code>BR2</code>: one 10 A or larger bridge rectifier per two-channel bus, with generous voltage margin and heatsinking or copper area suitable for the measured load.</li>
+<li><code>CbulkA</code>/<code>CbulkB</code>: 4,700 uF to 10,000 uF electrolytic capacitor bank per two-channel bus, at least 50 V rating, low ESR preferred, ripple-current rating checked against load current and rectifier frequency.</li>
 <li><code>Cceramic</code>: 100 nF ceramic capacitor close to the bridge/DC bus and close to each IC supply pin.</li>
-<li><code>TVS1</code>: bidirectional or unidirectional TVS across the rectified motor DC bus, selected so normal peak bus voltage does not conduct but motor transients are clamped below driver limits.</li>
+<li><code>TVS1</code>/<code>TVS2</code>: bidirectional or unidirectional TVS across each rectified motor DC bus, selected so normal peak bus voltage does not conduct but motor transients are clamped below driver limits.</li>
 <li><code>Drev</code>: series Schottky diode or ideal-diode reverse-protection stage on auxiliary rails where accidental polarity reversal is possible.</li>
 </ul>
 <p>The rectified DC bus from 12 V AC can approach about 16 V to 18 V with light load after diode drops and transformer regulation, so all bus-connected parts should be rated comfortably above that. A 35 V capacitor is the minimum practical starting point; 50 V gives better margin. Firmware must also set a maximum duty cycle so the effective track output is capped for 12 V analogue operation:</p>
 <pre><code class="language-text">max_pwm_duty = 12.0 / measured_dc_bus_voltage
 </code></pre>
 <p>For example, an 18 V measured DC bus should start with a maximum duty of about 67 percent before per-locomotive calibration lowers it further if needed.</p>
+<h3>Logic Flow Story</h3>
+<p>Mains power enters only the certified transformer assembly or the properly enclosed transformer compartment. It is not a signal used by the controller and it is not routed through the educational PCB. The transformer is the safety boundary: it turns the hazardous mains supply into two isolated 12 V AC secondaries. Secondary A belongs to the first half of the controller and secondary B belongs to the second half, so channels 1 and 2 share one low-voltage source while channels 3 and 4 share the other.</p>
+<p>Each secondary first passes through its own low-voltage fuse and the linked main power switch. The fuse is there to protect the transformer winding, switch, bridge rectifier, and wiring if that half of the controller develops a fault. The switch gives the user one physical action that removes low-voltage track power from both halves of the controller. After the switch, each secondary passes through its own inrush-limiting or pre-charge path before reaching its bridge rectifier. The bridge rectifier converts the 12 V AC waveform into a pulsing DC supply, and the matching bulk capacitor bank smooths that pulsing supply into a motor bus. This creates <code>VM_BUS_A</code> for channels 1 and 2, and <code>VM_BUS_B</code> for channels 3 and 4.</p>
+<p>Each motor bus has its own local protection and housekeeping parts. The TVS diode sits across the bus waiting for voltage spikes from motor wiring and inductive load changes, clamping them before they exceed the motor-driver limits. The bleed resistor slowly discharges the smoothing capacitor after power is removed so the bus does not stay charged unexpectedly. The bus-present LED gives a direct visual clue that a motor bus is energised. From each bus, power does not go straight to the rails. It first passes through a per-channel fuse or resettable protector, then into that channel&#39;s protected H-bridge motor driver.</p>
+<p>The logic supply is derived from a validated motor bus or from a separate low-voltage logic supply through the 5 V regulator path, then down to the 3.3 V logic rail used by the ESP32, ADC, and GPIO expanders. The ESP32 is the decision-maker, but it does not directly carry track current. It reads the four centre-biased throttle potentiometers on ADC1 pins, because ADC1 remains usable while Wi-Fi is active. Each potentiometer is a quiet low-voltage divider: one end is 3.3 V, the other is logic ground, and the wiper voltage tells the ESP32 whether that physical control is asking for reverse, stop, or forward.</p>
+<p>Panel switches and buttons take a different route. They are debounced in hardware with resistors and capacitors, then read through the MCP23017 GPIO expanders over I2C. The expanders also handle status LEDs and driver sleep/fault lines so the ESP32 does not run out of safe pins or put important controls on boot-strapping pins. The external ADS1015 or ADS1115 current-sense ADC also talks to the ESP32 over I2C. It watches the filtered current feedback from the H-bridge drivers and gives the firmware a measured view of what each motor channel is drawing.</p>
+<p>When the user turns a knob, presses a switch, uses the web app, or when a fault signal changes, the ESP32 combines those inputs into one channel state. Safety states have priority over convenience: emergency stop, disabled channel switch, driver fault, over-current, brownout, watchdog timeout, or invalid command all force the affected output, or all outputs where appropriate, towards stop. If a channel is allowed to run, the ESP32 generates PWM using its LEDC peripheral and sends the appropriate command signals to that channel&#39;s H-bridge inputs. The GPIO expander holds or releases the driver&#39;s <code>nSLEEP</code> line as part of the same authority chain.</p>
+<p>The H-bridge is the component that finally turns logic intent into track power. It takes energy from its fused <code>VM_CHx</code> branch, listens to the ESP32&#39;s PWM and direction commands, and switches its output transistors so <code>OUT1</code> and <code>OUT2</code> drive the two rails with controlled polarity and duty cycle. Reversing the command swaps the effective rail polarity. Reducing the duty cycle lowers the effective track voltage. Stopping the channel disables or brakes the bridge according to the selected firmware mode. The rails therefore only see power after the transformer, secondary fuse, main switch, inrush path, rectifier, capacitor bank, TVS protection, per-channel fuse, H-bridge protection, and firmware safety checks have all played their part.</p>
 <h3>Motor Output Stage</h3>
 <p>Use a protected brushed-DC H-bridge driver per track channel. <code>DRV8876</code> remains a useful design part because the TI datasheet specifies an integrated N-channel H-bridge, current sensing, current regulation, <code>IPROPI</code> current feedback, and <code>nFAULT</code> reporting. <code>DRV8251A</code> or another validated 50 V, 4 A class protected H-bridge may be evaluated as an alternate. The standard build is deliberately limited to <code>2.5 A</code> maximum per channel.</p>
 <pre><code class="language-text">ESP32 GPIO PWM_A ----&gt; H-bridge IN1
@@ -208,18 +214,18 @@ H-bridge OUT1/OUT2 --&gt; Track channel through output fuse/PTC and terminal blo
 </tr>
 <tr>
 <td>Shared-path design rule</td>
-<td>Avoid shared motor-current paths where practical</td>
-<td>Per-channel supplies, fuses, rectifiers, drivers, and terminals keep faults local.</td>
+<td>Avoid unprotected shared motor-current paths</td>
+<td>One off-the-shelf 2 x 12 V transformer is acceptable when each secondary feeds only two channels and every output has its own fuse/current limit, driver, wiring, and terminal block.</td>
 </tr>
 </tbody></table>
 <p>Circuit implications:</p>
 <ul>
-<li>Use four separately isolated <code>12 V AC, 2.5 A</code> to <code>3 A</code> secondaries or four certified supplies for the four-channel build. The multi-secondary design is preferred because each channel has a naturally limited energy source.</li>
-<li>Use one <code>6 A</code> or larger bridge rectifier per channel with heatsinking or PCB copper sized from measured temperature rise.</li>
-<li>Use per-channel DC bus wiring, connectors, terminal blocks, and PCB copper sized above the protected channel limit.</li>
+<li>Use one certified off-the-shelf <code>120 VA, 2 x 12 V AC</code> toroidal transformer as the standard build supply. Use the secondaries independently: secondary A feeds channels 1-2, and secondary B feeds channels 3-4.</li>
+<li>Use one bridge rectifier per secondary/two-channel bus, typically <code>10 A</code> or larger, with heatsinking or PCB copper sized from measured temperature rise.</li>
+<li>Use two protected DC buses, with per-channel fused branches, connectors, terminal blocks, and PCB copper sized above the protected channel limit.</li>
 <li>Use one protected H-bridge per channel, each rated above the configured <code>2.5 A</code> channel current limit and validated thermally with the chosen PCB/heatsink arrangement. A 40 V driver is acceptable only when the TVS clamp, layout, and measured transients preserve the voltage margin.</li>
 <li>Use one per-channel fuse or PPTC with a hold current above normal running current and a trip/current-limit behaviour below the channel wiring and driver limit. Do not rely on the shared transformer fuse to protect a single derailed locomotive.</li>
-<li>Start with per-channel smoothing of about <code>2,200 uF</code> to <code>4,700 uF</code> at <code>50 V</code>, with ripple-current rating checked against the rectified load. Add local ceramic and low-ESR capacitors at each H-bridge as required by the driver datasheet.</li>
+<li>Start with one smoothing bank per two-channel bus, around <code>4,700 uF</code> to <code>10,000 uF</code> at <code>50 V</code> per bus, with ripple-current rating checked against the rectified load. Add local ceramic and low-ESR capacitors at each H-bridge as required by the driver datasheet.</li>
 <li>Add a low-voltage DC-bus inrush-control method, such as an NTC limiter or pre-charge path, because smoothing capacitors can create high plug-in current even though the transformer output is isolated.</li>
 </ul>
 <p>Worst-case rectified bus estimate:</p>
@@ -278,8 +284,8 @@ voltage_design_margin = 21.0 * 1.5 = 31.5 V
 </tr>
 <tr>
 <td>Transformer strategy</td>
-<td>Four isolated 12 V AC secondaries or supplies, each about 2.5 A to 3 A</td>
-<td>Avoids a large shared supply and keeps faults local to one channel.</td>
+<td>One off-the-shelf 120 VA, 2 x 12 V AC toroidal transformer, with one secondary per two channels</td>
+<td>Keeps the build aligned with readily available, lower-cost parts while splitting the four outputs across two naturally limited buses.</td>
 </tr>
 <tr>
 <td>Driver strategy</td>
@@ -461,14 +467,14 @@ motor VM bus and logic regulators
 </thead>
 <tbody><tr>
 <td>T1</td>
-<td>Certified safety-isolating AC transformer supply</td>
-<td>Four isolated 12 V AC, 2.5 A to 3 A secondaries or four certified supplies</td>
-<td>Keeps mains outside the project and gives each output a bounded energy source.</td>
+<td>Certified low-voltage transformer</td>
+<td>One 120 VA, 2 x 12 V AC safety-isolating toroidal transformer; use one secondary for channels 1-2 and the other for channels 3-4</td>
+<td>Keeps mains outside the project and uses an ordinary off-the-shelf part. Per-channel protection bounds fault energy at each output.</td>
 </tr>
 <tr>
 <td>SWMAIN</td>
 <td>Main low-voltage power switch</td>
-<td>DPST 12 V AC switch rated above selected transformer current and inrush</td>
+<td>4-pole low-voltage AC switch, or two linked DPST switch sections, rated above secondary current and inrush</td>
 <td>Provides physical power isolation on the isolated low-voltage side without switching mains in the educational PCB.</td>
 </tr>
 <tr>
@@ -478,15 +484,15 @@ motor VM bus and logic regulators
 <td>Limits fault energy from transformer, wiring, and derailments/stalls.</td>
 </tr>
 <tr>
-<td>BR1-BR4</td>
+<td>BR1-BR2</td>
 <td>Bridge rectifiers</td>
-<td>At least 6 A per isolated channel</td>
+<td>One bridge per 12 V secondary/two-channel bus, typically 10 A or larger with thermal validation</td>
 <td>Rectifies each transformer secondary with thermal and startup-current margin.</td>
 </tr>
 <tr>
-<td>C1</td>
-<td>Electrolytic smoothing capacitor</td>
-<td>Per-channel capacitor banks starting around 2,200 uF to 4,700 uF, 50 V, ripple-current rated</td>
+<td>C1-C2</td>
+<td>Electrolytic smoothing capacitors</td>
+<td>One capacitor bank per two-channel bus, starting around 4,700 uF to 10,000 uF, 50 V, ripple-current rated, plus local driver capacitors</td>
 <td>Reduces rectified bus ripple before PWM driver and gives voltage headroom above worst no-load bus.</td>
 </tr>
 <tr>

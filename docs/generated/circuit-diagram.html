@@ -2,34 +2,40 @@
 <p>This diagram shows the intended electrical architecture for four centre-biased variable-resistor throttles. It is suitable for schematic capture in KiCad after bench calculations are complete.</p>
 <h2>Top-Level Circuit</h2>
 <pre><code class="language-mermaid">flowchart LR
-    ACIN[&quot;Certified isolated 12 V AC inputs&lt;br/&gt;preferred per-channel supplies/secondaries&quot;]
-    F0[&quot;FAC1-FAC4 per-channel&lt;br/&gt;low-voltage AC fuses&quot;]
-    SWMAIN[&quot;SWMAIN DPST low-voltage&lt;br/&gt;AC main power switch&quot;]
-    NTC[&quot;NTC1 / pre-charge&lt;br/&gt;inrush limiter&quot;]
-    BR[&quot;BR1-BR4 per-channel&lt;br/&gt;6 A+ bridge rectifiers&quot;]
-    BUS[&quot;VM DC buses&lt;br/&gt;approx. 16-21 V normal&lt;br/&gt;kept local per channel&quot;]
-    CBANK[&quot;Cbulk per-channel banks&lt;br/&gt;sized by measurement&quot;]
-    TVS[&quot;TVS1 across VM/GND&lt;br/&gt;selected after bus measurement&quot;]
-    BLEED[&quot;Rbleed bus discharge&quot;]
+    ACIN[&quot;Certified 120 VA toroidal transformer&lt;br/&gt;2 x isolated 12 V secondaries&quot;]
+    F0[&quot;FAC1-FAC2 secondary fuses&lt;br/&gt;plus FCH1-FCH4 channel protection&quot;]
+    SWMAIN[&quot;SWMAIN 4-pole low-voltage&lt;br/&gt;AC main power switch&quot;]
+    NTC[&quot;NTC1-NTC2 / pre-charge&lt;br/&gt;inrush limiters&quot;]
+    BR[&quot;BR1-BR2 two-channel&lt;br/&gt;10 A+ bridge rectifiers&quot;]
+    BUSA[&quot;VM_BUS_A&lt;br/&gt;channels 1-2&lt;br/&gt;approx. 16-21 V normal&quot;]
+    BUSB[&quot;VM_BUS_B&lt;br/&gt;channels 3-4&lt;br/&gt;approx. 16-21 V normal&quot;]
+    CBANK[&quot;CbulkA/CbulkB&lt;br/&gt;one bank per two-channel bus&quot;]
+    TVS[&quot;TVS1/TVS2 across buses&lt;br/&gt;selected after bus measurement&quot;]
+    BLEED[&quot;Rbleed1/Rbleed2&lt;br/&gt;bus discharge&quot;]
     BUCK[&quot;REG5V buck regulator&lt;br/&gt;5 V &gt;= 1 A&quot;]
     ESP[&quot;ESP32-WROOM DevKit v1&lt;br/&gt;3.3 V logic&quot;]
     ADC[&quot;ADS1015/ADS1115 I2C ADC&lt;br/&gt;current telemetry&quot;]
     IOX1[&quot;MCP23017 IOX1&lt;br/&gt;nSLEEP, nFAULT, channel LEDs&quot;]
     IOX2[&quot;MCP23017 IOX2&lt;br/&gt;debounced switches, buttons, status LEDs&quot;]
 
-    ACIN --&gt; F0 --&gt; SWMAIN --&gt; NTC --&gt; BR --&gt; BUS
-    BUS --&gt; CBANK
-    BUS --&gt; TVS
-    BUS --&gt; BLEED
-    BUS --&gt; BUCK --&gt; ESP
+    ACIN --&gt; F0 --&gt; SWMAIN --&gt; NTC --&gt; BR
+    BR --&gt; BUSA
+    BR --&gt; BUSB
+    BUSA --&gt; CBANK
+    BUSB --&gt; CBANK
+    BUSA --&gt; TVS
+    BUSB --&gt; TVS
+    BUSA --&gt; BLEED
+    BUSB --&gt; BLEED
+    BUSA --&gt; BUCK --&gt; ESP
     ESP &lt;--&gt;|SDA/SCL| ADC
     ESP &lt;--&gt;|SDA/SCL| IOX1
     ESP &lt;--&gt;|SDA/SCL| IOX2
 
-    BUS --&gt; FCH1[&quot;FCH1 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV1[&quot;U1 protected H-bridge channel 1&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK1[&quot;JTRK1 track 1&quot;]
-    BUS --&gt; FCH2[&quot;FCH2 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV2[&quot;U2 protected H-bridge channel 2&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK2[&quot;JTRK2 track 2&quot;]
-    BUS --&gt; FCH3[&quot;FCH3 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV3[&quot;U3 protected H-bridge channel 3&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK3[&quot;JTRK3 track 3&quot;]
-    BUS --&gt; FCH4[&quot;FCH4 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV4[&quot;U4 protected H-bridge channel 4&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK4[&quot;JTRK4 track 4&quot;]
+    BUSA --&gt; FCH1[&quot;FCH1 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV1[&quot;U1 protected H-bridge channel 1&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK1[&quot;JTRK1 track 1&quot;]
+    BUSA --&gt; FCH2[&quot;FCH2 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV2[&quot;U2 protected H-bridge channel 2&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK2[&quot;JTRK2 track 2&quot;]
+    BUSB --&gt; FCH3[&quot;FCH3 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV3[&quot;U3 protected H-bridge channel 3&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK3[&quot;JTRK3 track 3&quot;]
+    BUSB --&gt; FCH4[&quot;FCH4 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV4[&quot;U4 protected H-bridge channel 4&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK4[&quot;JTRK4 track 4&quot;]
 
     ESP --&gt;|IN1/IN2 PWM| DRV1
     ESP --&gt;|IN1/IN2 PWM| DRV2
@@ -169,8 +175,9 @@ VM to GND: 100 nF ceramic, close to pins
 up to 2 measured low-current modern locomotives per channel as an exception
 2.5 A maximum electronic current limit per channel
 1.5 A initial default channel limit until measurements are complete
-4 x isolated 12 V AC / 2.5-3 A supplies or secondaries
-per-channel fusing, rectification, smoothing, driver, and track terminals
+1 x 120 VA, 2 x 12 V toroidal transformer
+one isolated secondary per two channels
+per-secondary rectification/smoothing plus per-channel fusing, driver, and track terminals
 </code></pre>
 <p>This gives children up to four independently controllable moving groups while keeping short-circuit energy within the intended standard-current design. If two locomotives are placed on one channel, the PWA should require that channel to be marked as <code>multi-loco</code>, should show that both locomotives will share the same movement, and should apply a conservative ramp/current profile.</p>
 <h2>Suggested ESP32 Pin Map</h2>

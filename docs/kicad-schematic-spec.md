@@ -56,9 +56,12 @@ Channel-pattern nets:
 
 | Pattern | Example | Purpose |
 | --- | --- | --- |
-| `AC_CHx_A` / `AC_CHx_B` | `AC_CH1_A` | Isolated low-voltage AC input for one channel |
-| `VM_CHx` | `VM_CH1` | Rectified motor bus positive for one channel |
-| `PGND_CHx` | `PGND_CH1` | Track-power return for one channel |
+| `AC_SEC_A1` / `AC_SEC_A2` | `AC_SEC_A1` | First isolated 12 V secondary from the 2 x 12 V toroidal transformer |
+| `AC_SEC_B1` / `AC_SEC_B2` | `AC_SEC_B1` | Second isolated 12 V secondary from the 2 x 12 V toroidal transformer |
+| `VM_BUS_A` / `PGND_BUS_A` | `VM_BUS_A` | Rectified motor bus for channels 1-2 |
+| `VM_BUS_B` / `PGND_BUS_B` | `VM_BUS_B` | Rectified motor bus for channels 3-4 |
+| `VM_CHx` | `VM_CH1` | Per-channel fused motor bus branch |
+| `PGND_CHx` | `PGND_CH1` | Track-power return for one channel, returning to the matching bus star point |
 | `TRK_CHx_A` / `TRK_CHx_B` | `TRK_CH1_A` | H-bridge outputs to the two rails |
 | `PWM_CHx_A` / `PWM_CHx_B` | `PWM_CH1_A` | ESP32 H-bridge command signals |
 | `NSLEEP_CHx` | `NSLEEP_CH1` | Driver enable/sleep control |
@@ -82,10 +85,8 @@ Ground policy:
 
 | Reference | Connector | Pins | Net mapping |
 | --- | --- | --- | --- |
-| `JAC1` | Channel 1 isolated AC input | 2 | 1 `AC_CH1_A`, 2 `AC_CH1_B` |
-| `JAC2` | Channel 2 isolated AC input | 2 | 1 `AC_CH2_A`, 2 `AC_CH2_B` |
-| `JAC3` | Channel 3 isolated AC input | 2 | 1 `AC_CH3_A`, 2 `AC_CH3_B` |
-| `JAC4` | Channel 4 isolated AC input | 2 | 1 `AC_CH4_A`, 2 `AC_CH4_B` |
+| `JAC1` | Transformer secondary A input for channels 1-2 | 2 | 1 `AC_SEC_A1`, 2 `AC_SEC_A2` |
+| `JAC2` | Transformer secondary B input for channels 3-4 | 2 | 1 `AC_SEC_B1`, 2 `AC_SEC_B2` |
 | `JTRK1` | Channel 1 track output | 2 | 1 `TRK_CH1_A`, 2 `TRK_CH1_B` |
 | `JTRK2` | Channel 2 track output | 2 | 1 `TRK_CH2_A`, 2 `TRK_CH2_B` |
 | `JTRK3` | Channel 3 track output | 2 | 1 `TRK_CH3_A`, 2 `TRK_CH3_B` |
@@ -96,24 +97,26 @@ Ground policy:
 | `JI2C1` | Optional I2C debug header | 4 | 1 `+3V3`, 2 `GND_LOGIC`, 3 `I2C_SDA`, 4 `I2C_SCL` |
 | `JPROG1` | Optional serial/programming header | 6 | 1 `+3V3`, 2 `GND_LOGIC`, 3 `ESP_TX0`, 4 `ESP_RX0`, 5 `ESP_EN`, 6 `ESP_IO0_BOOT` |
 
-Use touch-safe, strain-relieved connectors for `JACx` and `JTRKx`. Logic harness connectors should not be mechanically interchangeable with track-power connectors.
+Use touch-safe, strain-relieved connectors for `JAC1`, `JAC2`, and `JTRKx`. Logic harness connectors should not be mechanically interchangeable with track-power connectors.
 
 ## Power Input Sheet
 
-Repeat this section for channels 1 to 4.
+Default off-the-shelf build: one 120 VA, 2 x 12 V toroidal transformer feeds two protected DC buses. Secondary A feeds channels 1-2; secondary B feeds channels 3-4.
 
 | Reference pattern | Component | Connection |
 | --- | --- | --- |
-| `JACx` | 2-pin isolated 12 V AC input | Pin 1 `AC_CHx_A`; pin 2 `AC_CHx_B` |
-| `FACx` | Per-channel low-voltage AC fuse | In series with `AC_CHx_A`, close to connector entry |
-| `SWMAIN` | Main DPST or multi-pole low-voltage power switch | Break all isolated low-voltage AC feeds together before rectification |
-| `NTCx` | Inrush limiter or pre-charge element | In series with the fused, switched AC feed where bench testing confirms placement |
-| `BRx` | Bridge rectifier, 6 A or larger | AC pins to switched `AC_CHx_A/B`; `+` to `VM_CHx`; `-` to `PGND_CHx` |
-| `CBULKx` | Bulk electrolytic capacitor | Positive to `VM_CHx`; negative to `PGND_CHx` |
-| `CBULKx_HF` | 100 nF ceramic bypass | Across `VM_CHx` and `PGND_CHx`, close to rectifier/driver |
-| `TVSx` | Motor-bus TVS diode | Across `VM_CHx` and `PGND_CHx`, selected after measuring the bus |
-| `RBLEEDx` | Bus bleed resistor | Across `VM_CHx` and `PGND_CHx`, power rating calculated |
-| `LEDVMx` | Optional motor-bus present LED | `VM_CHx` through calculated resistor and LED to `PGND_CHx` |
+| `JAC1` / `JAC2` | 2-pin isolated 12 V AC secondary inputs | `JAC1` receives `AC_SEC_A1/A2`; `JAC2` receives `AC_SEC_B1/B2` |
+| `FAC1` / `FAC2` | Secondary low-voltage AC fuses | In series with one conductor of each secondary, close to connector entry |
+| `SWMAIN` | Main multi-pole low-voltage power switch | Break both conductors of both isolated 12 V secondaries before rectification |
+| `NTC1` / `NTC2` | Inrush limiter or pre-charge element | In series with each fused, switched AC feed where bench testing confirms placement |
+| `BR1` / `BR2` | Bridge rectifiers, 10 A or larger | `BR1` AC pins to secondary A; `+` to `VM_BUS_A`; `-` to `PGND_BUS_A`. `BR2` AC pins to secondary B; `+` to `VM_BUS_B`; `-` to `PGND_BUS_B` |
+| `CBULK1` / `CBULK2` | Bulk electrolytic capacitor banks | Positive to matching `VM_BUS_A/B`; negative to matching `PGND_BUS_A/B` |
+| `CBULK1_HF` / `CBULK2_HF` | 100 nF ceramic bypass | Across each bus, close to rectifier/input |
+| `TVS1` / `TVS2` | Motor-bus TVS diodes | Across each bus, selected after measuring the bus |
+| `RBLEED1` / `RBLEED2` | Bus bleed resistors | Across each bus, power rating calculated |
+| `LEDVM1` / `LEDVM2` | Optional motor-bus present LEDs | Matching `VM_BUS_A/B` through calculated resistor and LED to matching `PGND_BUS_A/B` |
+| `FCH1` / `FCH2` | Channel 1-2 output fuses/PPTCs | From `VM_BUS_A` to `VM_CH1` / `VM_CH2`, selected around the protected channel limit |
+| `FCH3` / `FCH4` | Channel 3-4 output fuses/PPTCs | From `VM_BUS_B` to `VM_CH3` / `VM_CH4`, selected around the protected channel limit |
 
 ## Logic Power Sheet
 
@@ -396,4 +399,3 @@ Keep these as `TBD` or `CALC_FROM_DATASHEET` in the first KiCad draft:
 | Inrush limiter/pre-charge values | Depend on final capacitor bank and switch behaviour |
 | Buck regulator input/output capacitors | Must follow chosen regulator datasheet and layout notes |
 | LM317/LM337 resistor/capacitor values | Optional/DNP until an auxiliary rail is actually needed |
-

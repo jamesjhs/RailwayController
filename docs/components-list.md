@@ -11,7 +11,7 @@ UK supplier suggestions prioritise established distributors with traceable parts
 - Recommended standard build: four independent channels, one old/unknown locomotive per channel by default, up to two measured low-current modern locomotives per channel only as an explicit exception, and a 2.5 A maximum electronic channel limit.
 - Initial firmware current limit should default lower, around 1.5 A per channel, until each locomotive and channel have been measured during bench testing.
 - The bill of materials deliberately excludes any output mode beyond the standard channel limit because higher loads raise short-circuit energy, wiring heat, switchgear cost, and enclosure complexity beyond the intended educational build.
-- Prefer per-channel transformer secondaries or certified supplies, fusing, rectification, driver protection, wiring, and terminals so a fault remains local to one channel.
+- Prefer off-the-shelf supplies and ordinary catalogue parts. The default build uses one certified 120 VA, 2 x 12 V toroidal transformer, with one secondary feeding channels 1-2 and the other feeding channels 3-4. Each channel still has its own fuse/PPTC and hardware current limit so a fault remains local to one output.
 - ESP32 ADC1 pins dedicated to the four centre-biased throttles so Wi-Fi remains reliable.
 - Current-sense telemetry routed through an external I2C ADC because ESP32 ADC2 is shared with Wi-Fi.
 - Panel LEDs, debounced channel switches, buttons, driver sleep controls, and fault inputs routed through I2C GPIO expanders to keep ESP32 boot-strapping pins away from panel wiring.
@@ -28,27 +28,27 @@ UK supplier suggestions prioritise established distributors with traceable parts
 
 ## Low-Voltage Power Input
 
-Preferred educational build: use a certified external or enclosed safety-isolating transformer and keep mains away from the controller PCB. If an open-frame or toroidal transformer is mounted inside the enclosure, mains wiring must be treated as a separate certified/competent build activity.
+Preferred educational build: use a certified enclosed low-voltage transformer assembly where practical and keep mains away from the controller PCB. The agreed default is an off-the-shelf 120 VA toroidal transformer with two isolated 12 V secondaries, such as the Multicomp Pro MCTA120/12 class. Use the two secondaries independently: secondary A feeds channels 1-2, and secondary B feeds channels 3-4. If an open-frame or toroidal transformer is mounted inside the enclosure, mains wiring must be treated as a separate certified/competent build activity.
 
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 build set | T1 | Safety-isolating AC transformer supply | Recommended standard build: 4 x isolated 12 V AC / 2.5-3 A channel supplies or secondaries, using certified external/enclosed supplies where practical. | Farnell UK, RS UK | Include the transformer in the documented parts list. Mains must remain inside a certified external/enclosed transformer or be assembled only by a competent person. Avoid a large shared supply; per-channel isolated supplies keep faults and heat local. |
-| 1 build set | F0/FAC1-FAC4 | Low-voltage AC input fuses | 2.5-3.15 A per channel, selected to suit the transformer secondary, switch, rectifier, wiring, and driver current limit. | RS UK, Farnell UK, CPC/Farnell | Use proper fuse holders. Put protection close to the incoming supply or each secondary. Per-channel fusing is mandatory. |
-| 1 build set | NTC1/NTC4 | Inrush limiter | Low-voltage NTC or pre-charge resistor/relay sized for the chosen per-channel bus capacitance | RS UK, Farnell UK, Mouser UK | Required because the smoothing capacitors can draw a large charging surge. Validate cold and hot restart behaviour. |
-| 1 | SWMAIN | Main low-voltage power switch | DPST 12 V AC, 15 A minimum, with a suitable inrush rating for the selected transformer and capacitor bank. | RS UK, Farnell UK, CPC/Farnell | Switch isolated secondary power before the bridge rectifier. Do not route mains through the educational PCB. If using four separate external supplies, use a switch arrangement that disconnects all isolated low-voltage feeds together. |
-| 1 build set | JAC1/JAC4 | AC input connectors | Touch-safe 2-way terminal or locking connector, 5 A minimum per channel, 50 V minimum. | RS UK, Farnell UK, CPC/Farnell | Use strain relief and label clearly as isolated low-voltage AC. Use proper crimped or ferruled terminations. |
+| 1 | T1 | Low-voltage controller transformer | Certified safety-isolating toroidal transformer, 120 VA, 2 x 12 V secondaries, nominally about 5 A per secondary. Use the secondaries independently, one per two-channel bus. | Farnell UK, RS UK, CPC/Farnell | Example class: Multicomp Pro MCTA120/12. Do not series or parallel secondaries for the default build. Mains must remain inside a certified external/enclosed supply or be assembled only by a competent person. |
+| 2 + 4 | FAC1-FAC2/FCH1-FCH4 | Secondary and per-channel fuses | One secondary fuse per 12 V winding below the winding, switch, bridge, and wiring limit, plus 2.5-3.15 A per-channel fuses/PPTCs selected around the driver and track-wiring limit. | RS UK, Farnell UK, CPC/Farnell | Per-channel protection is mandatory. Do not rely on the transformer primary fuse or secondary protection to clear derailments or stalled locomotives on one channel. |
+| 2 | NTC1-NTC2 | Inrush limiters | Low-voltage NTC or pre-charge resistor/relay sized for each two-channel bus capacitance | RS UK, Farnell UK, Mouser UK | Required because smoothing capacitors can draw a large charging surge. Validate cold and hot restart behaviour. |
+| 1 | SWMAIN | Main low-voltage power switch | 4-pole low-voltage AC switch, or two linked DPST switch sections, rated above secondary current and inrush. | RS UK, Farnell UK, CPC/Farnell | Switch only the isolated low-voltage secondaries. Do not route mains through the educational PCB. Break both conductors of both 12 V secondaries together. |
+| 2 | JAC1-JAC2 | Secondary input connectors | Touch-safe 2-way terminal or locking connector, at least 7.5 A per secondary, 50 V minimum. | RS UK, Farnell UK, CPC/Farnell | Use strain relief and label clearly as isolated low-voltage AC secondary A/B. Use proper crimped or ferruled terminations. |
 
 ## Rectifier And DC Bus
 
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 4 preferred | BR1-BR4 | Bridge rectifiers | One 6 A or larger bridge per 2.5-3 A channel supply. | Farnell UK, RS UK, Mouser UK, DigiKey UK | Per-channel rectification is preferred because faults and heat stay local to one channel. Mount and heatsink according to the rectifier datasheet and measured load. |
-| build-calculated | Cbulk | Bulk electrolytic capacitors | Recommended standard build: local per-channel capacitance sized from driver datasheet and bench ripple measurements, typically starting around 2,200 uF to 4,700 uF per channel at 50 V. | Farnell UK, RS UK, Mouser UK, DigiKey UK | More capacitance increases inrush. Validate ripple current, discharge time, rectifier heating, and switch stress before increasing capacitance. |
+| 2 | BR1-BR2 | Bridge rectifiers | One bridge per 12 V secondary/two-channel bus, rated above the secondary current, typically 10 A or larger with heatsinking. | Farnell UK, RS UK, Mouser UK, DigiKey UK | Bus A feeds channels 1-2; bus B feeds channels 3-4. Mount and heatsink according to the rectifier datasheet and measured load. |
+| build-calculated | CbulkA-CbulkB | Bulk electrolytic capacitors | One ripple-current-rated capacitor bank per two-channel bus, starting around 4,700 uF to 10,000 uF at 50 V per bus, plus local driver capacitors. | Farnell UK, RS UK, Mouser UK, DigiKey UK | More capacitance increases inrush. Validate ripple current, discharge time, rectifier heating, and switch stress before increasing capacitance. |
 | 4 | Cvm1-Cvm4 | Local H-bridge electrolytic capacitors | 470 uF to 1,000 uF, 50 V, low ESR | Farnell UK, RS UK, Mouser UK, DigiKey UK | Place near each motor driver VM/GND input. Check driver datasheet recommendations. |
 | 12 | Cdec | Ceramic decoupling capacitors | 100 nF, X7R, 50 V | Farnell UK, RS UK, Mouser UK, DigiKey UK | One near each IC supply plus extras across bus/control rails. |
-| 1 | TVS1 | DC bus TVS diode | 600 W or higher, standoff above worst normal bus, clamp below motor-driver absolute maximum | Littelfuse/Vishay parts via Farnell UK, RS UK, Mouser UK, DigiKey UK | For a 12 V AC transformer with possible 21 V no-load bus, select after measuring the actual bus. Candidate class: SMBJ/SMCJ around 24 V standoff, validated by datasheet. |
-| 1 | Rbleed1 | Bus bleed resistor | 4.7 kOhm to 10 kOhm, 1 W or higher | Farnell UK, RS UK, Mouser UK | Discharges bulk capacitors after power-off. Confirm temperature and discharge time. |
-| 1 | LEDBUS | DC bus indicator LED | LED plus 2.2 kOhm to 4.7 kOhm resistor, rated for bus voltage | RS UK, Farnell UK, Rapid Electronics | Shows bus charged. Use calculated resistor power. |
+| 2 | TVS1-TVS2 | DC bus TVS diodes | 600 W or higher, standoff above worst normal bus, clamp below motor-driver absolute maximum | Littelfuse/Vishay parts via Farnell UK, RS UK, Mouser UK, DigiKey UK | One per two-channel bus. For a 12 V AC transformer with possible 21 V no-load bus, select after measuring the actual bus. |
+| 2 | Rbleed1-Rbleed2 | Bus bleed resistors | 4.7 kOhm to 10 kOhm, 1 W or higher | Farnell UK, RS UK, Mouser UK | Discharges bulk capacitors after power-off. Confirm temperature and discharge time. |
+| 2 | LEDBUS1-LEDBUS2 | DC bus indicator LEDs | LED plus 2.2 kOhm to 4.7 kOhm resistor, rated for bus voltage | RS UK, Farnell UK, Rapid Electronics | Shows each two-channel bus is charged. Use calculated resistor power. |
 
 ## Four Track Output Channels
 
@@ -127,8 +127,8 @@ Preferred educational build: use a certified external or enclosed safety-isolati
 - Microchip MCP23017 product page/datasheet: https://www.microchip.com/en-us/product/mcp23017
 - RS UK MCP23017 example: https://uk.rs-online.com/web/p/io-expanders/0403806
 - Farnell UK toroidal transformers: https://uk.farnell.com/c/transformers/toroidal-power-transformers
-- Farnell UK Multicomp 160 VA 2 x 12 V example: https://uk.farnell.com/c/transformers/toroidal-power-transformers?power-rating=160va
-- RS UK 30 VA 2 x 12 V EN 61558 transformer example: https://uk.rs-online.com/web/p/toroidal-transformers/6718934
+- Farnell UK Multicomp Pro MCTA120/12 120 VA, 2 x 12 V example: https://uk.farnell.com/multicomp-pro/mcta120-12/transformer-toroidal-2-x-12v-120va/dp/9530517
+- Farnell MCTA series datasheet: https://www.farnell.com/datasheets/3169994.pdf
 - Farnell UK KBPC2504 bridge rectifier example: https://uk.farnell.com/multicomp-pro/kbpc2504/diode-bridge-rect-1-ph-400v-module/dp/2675387
 - Farnell UK Panasonic 2,200 uF 50 V capacitor example: https://uk.farnell.com/panasonic/eca1hm222e/cap-alumn-elec-2200uf-50vdc-radial/dp/4703942
 - Farnell UK Bourns 10 kOhm centre-detent potentiometer example: https://uk.farnell.com/bourns/ptv09a-4225f-b103/potentiometer-10k-0-05w-20-panel/dp/2663537
