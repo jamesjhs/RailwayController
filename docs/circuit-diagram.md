@@ -118,6 +118,13 @@ MCP23017 input ---- switch ---- GND
 
 With this arrangement, switch closed reads low and means channel enabled; switch open reads high and means channel disabled. A broken switch wire therefore tends toward disabled rather than enabled. Firmware should invert the logic, require a stable input for about 25 ms to 50 ms, and treat any invalid or rapidly changing switch state as disabled.
 
+If bench testing shows false switching from long panel wiring or motor noise, add one or more of the following before committing the PCB:
+
+- Schmitt-trigger buffering between the RC switch node and the MCP23017 input.
+- Twisted signal/ground pairs or shielded panel cable for switch and potentiometer wiring.
+- Ferrite beads or common-mode suppression on panel harnesses.
+- Separate panel ground return joined at the logic star point rather than sharing track-current return wiring.
+
 ## One Track Channel
 
 Repeat this block four times.
@@ -206,10 +213,16 @@ Channel fault LEDs should be driven from the corresponding `nFAULT` signals thro
 The ESP32 should treat every channel as a state machine:
 
 ```text
+load saved channel profile, or Fairly Old OO Motor default
+apply profile frequency, duty cap, current limit, and ramp settings
 read debounced channel enable switch
 read filtered throttle ADC
 calibrate centre and apply stop deadband
 read PWA command stream
+if PWA profile command changed:
+    validate profile against safe bounds
+    save profile only after deliberate user action
+    apply new PWM frequency/ramp/current settings at safe transition point
 if PWA speed/direction command changed:
     active_source = pwa
     physical_baseline = current filtered throttle value
@@ -235,6 +248,37 @@ if nFAULT active or current exceeds threshold:
 Hardware current limiting must be set at the driver. Firmware current telemetry is secondary supervision and user feedback, not the primary safety mechanism.
 
 The source-arbitration rule is deliberately simple: the most recent meaningful PWA or physical throttle action persists. Physical potentiometer noise below the takeover threshold is ignored for authority changes, so a software-selected speed is not immediately overruled by a nearby knob position. Emergency stop, channel switch off, detected faults, brownout, and watchdog failure override this rule.
+
+Expose these values in serial diagnostics and the PWA engineering/status view during bench development:
+
+- raw ADC value
+- filtered ADC value
+- calibrated centre value
+- current active source
+- selected locomotive/PWM profile
+- selected acceleration profile
+- physical takeover threshold
+- last takeover reason
+- debounced channel switch state
+- commanded duty and actual ramped duty
+- PWM frequency
+- acceleration/deceleration ramp target
+- H-bridge `nFAULT`
+- measured current feedback
+- measured VM bus voltage
+
+Before PCB commitment, test at least these physical/software edge cases:
+
+- PWA sets a nonzero speed while the physical pot is near a different value; pot noise must not retake authority.
+- Physical pot is deliberately moved after PWA control; physical control must retake authority only after the takeover threshold is crossed for several consecutive samples.
+- Channel switch bounces during ON/OFF; only one debounced state transition should be accepted.
+- Channel switch OFF forces stop even if PWA and pot both command speed.
+- Channel switch ON resumes only through ramping and safety checks.
+- Emergency stop activation is immediate; release/re-arm is deliberate and debounced.
+- ESP32 reset, I2C expander reset, firmware upload, Wi-Fi reconnect, and brownout leave every H-bridge disabled.
+- Initial power-up with no saved settings loads the `Fairly Old OO Motor` profile for all four channels.
+- PWM frequency, duty cap, start duty, current limit, and acceleration/deceleration curves are checked separately for older open-frame motors, modern can motors, and any coreless motors.
+- Profile changes from the PWA are applied at a safe transition point and do not bypass direction-change, ramping, current-limit, or fault rules.
 
 ## Notes Before Schematic Capture
 

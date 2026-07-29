@@ -33,15 +33,19 @@ Project documentation and design notes should cite official or trusted sources w
 - [MDN Progressive Web Apps](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps) for PWA concepts, service workers, installability, and offline-capable web app behaviour.
 - [MDN Web App Manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest) and [web.dev Web App Manifest](https://web.dev/learn/pwa/web-app-manifest) for manifest structure, icons, theme metadata, and app installation expectations.
 - [Espressif ESP32 Technical Reference Manual](https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf) for ESP32 peripherals, Wi-Fi, timers, GPIO, PWM/LEDC behaviour, and embedded constraints.
+- [Espressif ESP-IDF ADC documentation](https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32/api-reference/peripherals/adc.html) for ADC1/ADC2 constraints, ADC noise behaviour, bypass capacitors, and multisampling.
 - [Texas Instruments LM317 datasheet](https://www.ti.com/lit/ds/symlink/lm317.pdf) and [Texas Instruments LM137/LM337 datasheet](https://www.ti.com/lit/ds/symlink/lm137.pdf) for adjustable positive and negative regulator operating limits, thermal behaviour, and protection characteristics.
 - [Texas Instruments DRV8876 datasheet](https://www.ti.com/lit/ds/symlink/drv8876.pdf) for a protected brushed-DC H-bridge with integrated current sensing, current regulation, and fault reporting.
 - [Texas Instruments DRV8251A product and datasheet](https://www.ti.com/product/DRV8251A) for a higher-voltage 50 V, 4.1 A H-bridge option with current-sense feedback in the same protected brushed-DC motor-driver class.
 - [Littelfuse TVS diode application guidance](https://www.littelfuse.com/assetdocs/tvs-diode-overview-application-note?assetguid=26685cec-30be-4b68-b9f2-6956384c9129) for suppressing transients from inductive load switching.
 - [Littelfuse PolySwitch resettable PPTC devices](https://www.littelfuse.com/products/fuses-overcurrent-protection/polyswitch-resettable-pptc-devices) for resettable over-current protection selection.
 - [Vishay aluminium capacitor power-supply guidance](https://www.vishay.com/docs/49663/49663_pl0359.pdf) for ripple-current and smoothing-capacitor design considerations.
+- [Jack Ganssle's Guide to Debouncing](https://www.ganssle.com/debouncing.htm) and [hardware debounce notes](https://www.ganssle.com/debouncing-pt2.htm) for measured switch-bounce behaviour and practical debounce methods.
 - [BS EN IEC 61558-1 overview](https://www.thenbs.com/publicationindex/documents/details?DocId=326902&Pub=BSI) and [BS EN IEC 61558-2-6 preview](https://webstore.ansi.org/preview-pages/BSI/preview_30158174.pdf) for safety-isolating transformer requirements.
 - [NMRA Standards and Recommended Practices](https://www.nmra.org/index-nmra-standards-and-recommended-practices) and [NMRA electrical guidance](https://www.nmra.org/electrical) for model railway electrical conventions, block wiring concepts, and compatibility considerations.
 - [NMRA Digital Command Control resources](https://www.nmra.org/digital-command-control-dcc) as a comparison point, even though this project currently targets conventional two-rail DC/PWM control rather than full DCC.
+- [MERG Electronics for Model Railways: Motors and DC Controllers](https://www.merg.org.uk/download/chapter/2) for model railway motor-control background and PWM heat considerations.
+- [Timpdon Electronics Technical Note 22: Coreless Motors](https://www.timpdon.co.uk/timpdon/telec/pdf/tn22.pdf) for model-railway-specific PWM cautions around coreless motors.
 - [Hornby analogue control category](https://uk.hornby.com/catalogue/track-and-power/analogue-controllers) for the project compatibility target of traditional 12 V DC analogue model railway operation.
 - [jamesjhs/taskit](https://github.com/jamesjhs/taskit) as a practical repository reference for PWA structure, app assets, icons, and installable web app conventions.
 
@@ -55,6 +59,8 @@ Additional references should be recorded in the development log when they are us
 - Target locomotives: older Tri-ang, Hornby Tri-ang, Mainline, and modern Hornby engines.
 - Direction modes: forward, reverse, and neutral/stop.
 - Speed control: variable PWM output with a defined minimum, maximum, ramp-up, and ramp-down profile.
+- Default PWM profile: on initial power-up, every channel must start with a conservative older-locomotive profile intended for fairly old OO-gauge motors and broad compatibility, until a user deliberately selects a different per-channel profile.
+- Locomotive profiles: the PWA must allow each channel to select an engine age/type profile that controls PWM frequency, duty cap, current limit, start voltage/duty, acceleration, deceleration, and braking/coast behaviour.
 - Channel model: support for multiple output channels where the hardware build provides them, with each channel exposing speed, direction, enable state, and power/fault status.
 - Fail-safe behaviour: default to stopped output on boot, disconnect, watchdog timeout, detected fault, or invalid command.
 
@@ -73,6 +79,8 @@ Additional references should be recorded in the development log when they are us
 - A service worker must provide app-shell caching and graceful behaviour if the network connection drops.
 - The UI should be responsive for phones, tablets, and desktop browsers on the local network.
 - Primary controls should be clear under play conditions: direction, stop, speed, channel selection, and fault/power status.
+- Each channel should expose a compact locomotive profile selector, with defaults such as `Fairly Old OO Motor`, `Older Open-Frame`, `Modern Can Motor`, `Coreless/Sensitive`, and `Custom`.
+- Each channel should expose an acceleration profile control for realistic movement, including adjustable start ramp, stop ramp, and optional shunting/express response modes.
 - Branding should include consistent logo assets, favicons, maskable icons, and splash-friendly colours.
 - Design should be minimal and modern, avoiding clutter while keeping safety states obvious.
 
@@ -177,7 +185,9 @@ Design rules:
 
 - Use the ESP32 LEDC PWM peripheral for throttle output.
 - Clamp the maximum PWM duty cycle from measured bus voltage so the effective track voltage remains within the intended 12 V analogue range.
-- Start with PWM above the audible range where motor behaviour allows, then test older motors for heat, smooth low-speed running, and noise. If older open-frame motors behave poorly, document lower-frequency alternatives and their trade-offs.
+- On initial power-up, load the conservative `Fairly Old OO Motor` PWM profile for every channel. This should favour broad compatibility, low heat risk, gentle acceleration, modest starting duty, and a capped effective track voltage over maximum smoothness.
+- Provide per-channel PWM profiles selectable from the PWA. Start with PWM above the audible range where motor behaviour allows, then test older motors for heat, smooth low-speed running, and noise. If older open-frame motors behave poorly, document lower-frequency alternatives and their trade-offs.
+- Store selected locomotive profiles per channel only after deliberate user action. A factory reset or unknown configuration must return to the conservative older-locomotive default.
 - Direction changes must pass through stop: ramp PWM to zero, wait for motor decay, switch H-bridge direction, then ramp up again.
 - Current limit must be set below the transformer, driver, PCB trace, connector, and wiring limits.
 - `nFAULT` must immediately force software stop and light the affected channel fault indicator.
@@ -278,6 +288,57 @@ Potentiometer handling:
 - Use a centre deadband for stop and a separate takeover threshold for source arbitration. The takeover threshold should be wider than ADC noise and mechanical wiper noise so a software-selected speed is not immediately overruled by a nearby physical knob position.
 - Store per-channel centre calibration and end-stop calibration in non-volatile memory only after deliberate calibration.
 
+### Pre-Commit Design Review Lessons
+
+Builds of this nature commonly fail at the boundary between clean software intent and messy electrical reality. The following lessons are incorporated before schematic commitment:
+
+- ESP32 analogue readings should be treated as noisy control signals, not precise truth. Use ADC1 pins only for the four throttles, keep the RC filter at each ADC pin, oversample, smooth, and use separate stop and takeover thresholds.
+- Long front-panel wiring can pick up PWM motor noise. Keep potentiometer and switch wiring short where practical, pair each signal with ground, avoid running it beside track or transformer wiring, and reserve the option to add ferrites, shielded cable, or Schmitt-trigger input buffers if bench tests show false movement or switch chatter.
+- Switches should be debounced in hardware and software. The RC network reduces contact chatter and wiring noise; firmware still requires a stable state for about 25 ms to 50 ms before accepting non-emergency switch changes.
+- Emergency stop should be asymmetric: activation is immediate, while release/re-arm is debounced and deliberate.
+- Per-channel enable switches are safety gates. OFF must force the channel stopped. ON may restore the last PWA or physical throttle command to honour the last-input-wins rule, but only through the normal ramp-up path and only after fault, brownout, and watchdog checks pass.
+- If surprise motion during child use becomes a concern, add a configuration option for `zero_to_reenable`, requiring the latest controlling throttle source to command stop before a switched-off channel can move again.
+- The H-bridge `nSLEEP` lines should have hardware pull-downs so every output is disabled during ESP32 reset, boot, firmware upload, I2C expander reset, or brownout.
+- Fault handling must not depend only on the web app. Driver `nFAULT`, current regulation, per-channel fusing/PPTC protection, and firmware latching all remain separate layers.
+- PWM frequency should be a per-locomotive profile rather than a single assumption. Older open-frame motors, modern can motors, and any coreless motors may have different heat, noise, and low-speed behaviour.
+- The initial boot profile should be conservative and old-engine-friendly. Users can tune profiles later, but first power-up must not assume a modern low-current motor or a perfectly clean mechanism.
+- The first bench prototype should expose telemetry for raw ADC, filtered ADC, active source, takeover events, switch debounce state, duty command, current sense, `nFAULT`, and bus voltage so real behaviour can be measured before PCB layout.
+
+### PWM And Acceleration Profiles
+
+Each channel should use a profile object rather than hard-coded PWM behaviour. The selected profile is part of the authoritative ESP32 state and is shown in the PWA.
+
+Initial profile set:
+
+| Profile | Intended use | Behaviour |
+| --- | --- | --- |
+| `Fairly Old OO Motor` | Default at first power-up and after factory reset | Conservative compatibility profile for older but serviceable Hornby/Tri-ang/Mainline-style motors. Gentle ramping, cautious duty cap, moderate PWM frequency, and low initial current limit until measured. |
+| `Older Open-Frame` | Older Tri-ang/Hornby open-frame motors after testing | Allows tuning for motors that may prefer a different PWM frequency or starting duty for smooth low-speed running. Requires thermal observation. |
+| `Modern Can Motor` | Modern Hornby and similar conventional can motors | Allows smoother high-frequency PWM where bench and railway testing show low heat and good running. |
+| `Coreless/Sensitive` | Any locomotive suspected of using a coreless motor | Uses high-frequency PWM, conservative current limit, low duty cap, and clear warnings until the exact motor is confirmed safe. |
+| `Custom` | Measured individual locomotives | User-defined frequency, duty cap, current limit, start duty, acceleration curve, and stop curve within firmware-enforced safe bounds. |
+
+Recommended profile fields:
+
+- `pwm_frequency_hz`
+- `max_effective_track_voltage`
+- `max_duty_percent`
+- `start_duty_percent`
+- `minimum_moving_duty_percent`
+- `current_limit_amps`
+- `acceleration_ms_0_to_100`
+- `deceleration_ms_100_to_0`
+- `direction_change_settle_ms`
+- `brake_or_coast`
+- `zero_to_reenable`
+
+Acceleration behaviour:
+
+- All requested speed changes should pass through a ramp generator rather than directly changing PWM duty.
+- The PWA should offer simple named ramp styles, such as `Shunting`, `Normal`, and `Express`, plus an advanced custom editor.
+- The ramp must still obey current limits, fault state, channel enable, emergency stop, bus-voltage duty cap, and direction-change rules.
+- Emergency stop and fault stop bypass decorative realism and force output off immediately.
+
 ### Initial Four-Channel Core Bill Of Materials
 
 | Ref | Part | Starting specification | Reason |
@@ -321,6 +382,7 @@ Work:
 - Record the educational origin of the project, the intended users, and the target model railway use case.
 - Define the first design stipulations for local hosting, PWA compliance, ESP32 use, physical controls, and visible fault/status feedback.
 - Capture official and reliable reference sources for PWA design, ESP32 behaviour, regulator use, protected H-bridges, transient suppression, model railway electrical practice, and transformer safety.
+- Capture practical lessons from similar embedded motor-controller builds: ADC noise, switch bounce, motor EMI, PWM motor heating, boot-state output hazards, and surprise re-enable behaviour.
 - Create initial hardware planning notes without presenting untested values as build-ready instructions.
 
 Exit criteria:
@@ -343,6 +405,7 @@ Work:
 - Decide how ESP32 pins are allocated, avoiding ADC2 for live analogue controls while Wi-Fi is active.
 - Decide which peripherals need expansion: external I2C ADC for current telemetry and I2C GPIO expansion for panel controls, LEDs, sleep enables, and fault inputs.
 - Produce a hardware block diagram, draft BOM, pin map, current-limit strategy, and fault-handling model.
+- Produce a pre-commit design review covering physical control wiring, software arbitration, debounce, ADC filtering, EMI, boot safety, and per-locomotive PWM profiles.
 - Create a risk register covering mains isolation, low-voltage high-current wiring, capacitor inrush, derailment/short-circuit faults, motor transients, thermal behaviour, firmware boot states, and accidental motion.
 
 Exit criteria:
@@ -363,6 +426,8 @@ Work:
 - Build the branded local web interface as the first screen, centred on railway operation rather than marketing.
 - Add a valid app manifest, maskable icons, favicons, theme colour, offline shell, service worker, cache versioning, and installability checks.
 - Implement four channel controls with speed, direction, stop, enable, power, and fault state.
+- Add per-channel locomotive profile selection, showing the current PWM profile and acceleration profile in the channel controls.
+- Add realistic acceleration/deceleration settings that remain simple for children and play use, with advanced tuning kept behind a deliberate settings action.
 - Mirror the physical centre-biased throttle model in the UI so remote and physical operation share the same semantics.
 - Add Wi-Fi setup/provisioning screens for first-time use and network changes.
 - Add local API/websocket client behaviour with reconnect, stale-state warnings, and fail-safe stop behaviour on lost connection.
@@ -384,6 +449,8 @@ Work:
 - Choose the ESP32 framework and repository structure, likely Arduino-ESP32 for approachability or ESP-IDF for stricter production control.
 - Implement the ESP32-hosted web server, static asset serving, and local control API.
 - Implement LEDC PWM output for four H-bridge channels with direction, ramping, braking/coast choice, and stop states.
+- Implement default boot loading of the `Fairly Old OO Motor` PWM profile for every channel when no saved profile exists.
+- Implement per-channel PWM and acceleration profiles, with firmware-enforced safe bounds for frequency, duty, current, and ramp rates.
 - Read four centre-biased analogue throttle inputs on ADC1 with calibration, smoothing, deadband, and per-channel reversal configuration.
 - Read four debounced per-channel enable switches, plus emergency stop and setup controls, through GPIO expansion.
 - Reconcile PWA commands and physical potentiometer changes with a last-meaningful-input-wins arbitration rule, including physical takeover thresholds so ADC noise cannot steal control from the PWA.
@@ -431,6 +498,7 @@ Work:
 - Measure each locomotive's free-running, loaded-running, startup, and stall current before raising per-channel limits.
 - Test older Tri-ang/Hornby Tri-ang motors, Mainline locomotives, and modern Hornby locomotives separately before multi-train operation.
 - Tune PWM frequency, duty cap, acceleration curve, braking/coast behaviour, and centre deadband for smooth low-speed use without overheating older motors.
+- Validate the default `Fairly Old OO Motor` profile first, then tune older open-frame, modern can-motor, coreless/sensitive, and custom profiles separately.
 - Validate four simultaneous loaded starts against the documented 8 A expected peak and 10 A controlled limit.
 - Test derailments, dirty track, wheel stalls, reverse-direction mistakes, Wi-Fi dropouts, browser reloads, physical emergency stop, and power cycling.
 - Validate usability from phone, tablet, desktop, and physical controls with children supervised and adults using it as a real play controller.
@@ -471,9 +539,9 @@ Current status as of 2026-07-29: the project is in **Phase 1: Research And Archi
 | Phase | Status | Evidence | Remaining work |
 | --- | --- | --- | --- |
 | Phase 0: Repository Foundation | Complete | GPL-3.0 licence, README, aims, background, design stipulations, trusted sources, hardware direction, development log. | Add contribution conventions if external contributors are expected. |
-| Phase 1: Research And Architecture | In progress | Source-backed circuit direction, four-locomotive peak sizing, centre-biased control decision, debounced channel-enable switch decision, draft BOM, circuit diagram, ESP32 pin/peripheral strategy, last-input-wins arbitration model. | Calculate final DRV8876 VREF/IPROPI values, select exact TVS/fuse/inrush parts after measurements, create formal risk register, produce schematic-ready design. |
-| Phase 2: PWA Prototype | Not started | PWA goals and TaskIt reference policy are documented. | Choose web stack, create app shell, manifest, service worker, icons, and simulated four-channel UI. |
-| Phase 3: Firmware Prototype | Not started | Firmware requirements are documented. | Choose ESP32 framework, implement web server, PWM state machine, ADC reads, I2C peripherals, safety latch, and persistent config. |
+| Phase 1: Research And Architecture | In progress | Source-backed circuit direction, four-locomotive peak sizing, centre-biased control decision, debounced channel-enable switch decision, draft BOM, circuit diagram, ESP32 pin/peripheral strategy, last-input-wins arbitration model, pre-commit physical/software design-review lessons. | Calculate final DRV8876 VREF/IPROPI values, select exact TVS/fuse/inrush parts after measurements, create formal risk register, produce schematic-ready design. |
+| Phase 2: PWA Prototype | Not started | PWA goals, TaskIt reference policy, per-channel locomotive profile selection, and acceleration profile requirements are documented. | Choose web stack, create app shell, manifest, service worker, icons, and simulated four-channel UI. |
+| Phase 3: Firmware Prototype | Not started | Firmware requirements, default old-engine PWM profile, per-channel profile persistence, and ramp-generator behaviour are documented. | Choose ESP32 framework, implement web server, PWM state machine, ADC reads, I2C peripherals, safety latch, and persistent config. |
 | Phase 4: Bench Electronics | Not started | Bench-validation checklist exists. | Build one-channel bench prototype, measure bus/regulator/driver behaviour, validate protection, then scale to four channels. |
 | Phase 5: Integrated Railway Test | Not started | Test goals and locomotive classes are documented. | Measure real locomotives, tune PWM/current limits, validate physical and PWA controls under railway conditions. |
 | Phase 6: Build Documentation And Release | Not started | Documentation outline exists. | Publish build guide, validated BOM, flashing instructions, troubleshooting, compliance checks, and first release tag. |
@@ -488,6 +556,8 @@ Current status as of 2026-07-29: the project is in **Phase 1: Research And Archi
 - Added an initial source-backed circuit design using an isolated low-voltage AC supply, bridge rectification, smoothing, protected H-bridge PWM motor drive, LM317/LM337 auxiliary regulation, status LEDs, and a bench-validation checklist.
 - Added a four-channel centre-biased variable-resistor hardware design with complete draft bill of materials and circuit diagram.
 - Added debounced per-channel physical on/off switches and a documented control-arbitration rule: the most recent meaningful PWA or physical throttle command persists, while switch-off, emergency stop, and faults remain safety overrides.
+- Added pre-commit physical/software design-review lessons covering ADC noise, panel wiring, switch bounce, emergency-stop asymmetry, re-enable behaviour, boot-state safety, layered fault handling, PWM motor profiles, and required telemetry.
+- Added the default `Fairly Old OO Motor` boot profile, per-channel PWA locomotive profile selection, and adjustable acceleration/deceleration profile requirements.
 
 ## Licence
 
