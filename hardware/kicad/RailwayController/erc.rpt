@@ -1,0 +1,426 @@
+ERC report (2026-07-30T00:21:27, Encoding UTF8)
+Report includes: Errors, Warnings
+
+***** Sheet /
+[pin_not_connected]: Pin not connected
+    ; error
+    @(92.00 mm, 37.00 mm): Hierarchical Sheet Pin 'VM_CH1'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(92.00 mm, 41.00 mm): Hierarchical Sheet Pin 'PGND_CH1'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(92.00 mm, 301.00 mm): Hierarchical Sheet Pin 'VM_IN'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(92.00 mm, 305.00 mm): Hierarchical Sheet Pin 'PGND_IN'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(92.00 mm, 309.00 mm): Hierarchical Sheet Pin 'GND_LOGIC'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(92.00 mm, 313.00 mm): Hierarchical Sheet Pin '+3V3'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(92.00 mm, 317.00 mm): Hierarchical Sheet Pin 'PWM_A'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(92.00 mm, 321.00 mm): Hierarchical Sheet Pin 'PWM_B'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(92.00 mm, 325.00 mm): Hierarchical Sheet Pin 'NSLEEP'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(140.00 mm, 45.00 mm): Hierarchical Sheet Pin '+5V_LOGIC'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(140.00 mm, 49.00 mm): Hierarchical Sheet Pin '+3V3'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(140.00 mm, 53.00 mm): Hierarchical Sheet Pin 'GND_LOGIC'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(154.00 mm, 329.00 mm): Hierarchical Sheet Pin 'NFAULT'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(154.00 mm, 333.00 mm): Hierarchical Sheet Pin 'IPROPI_RAW'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(154.00 mm, 337.00 mm): Hierarchical Sheet Pin 'ISENSE_ADC'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(154.00 mm, 341.00 mm): Hierarchical Sheet Pin 'TRACK_A'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(154.00 mm, 345.00 mm): Hierarchical Sheet Pin 'TRACK_B'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(156.00 mm, 31.00 mm): Hierarchical Sheet Pin '+5V_LOGIC'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(156.00 mm, 35.00 mm): Hierarchical Sheet Pin '+3V3'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(156.00 mm, 39.00 mm): Hierarchical Sheet Pin 'GND_LOGIC'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(156.00 mm, 51.00 mm): Hierarchical Sheet Pin 'THROTTLE_CH1_ADC'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(156.00 mm, 55.00 mm): Hierarchical Sheet Pin 'THROTTLE_CH2_ADC'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(156.00 mm, 59.00 mm): Hierarchical Sheet Pin 'THROTTLE_CH3_ADC'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(156.00 mm, 63.00 mm): Hierarchical Sheet Pin 'THROTTLE_CH4_ADC'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(212.00 mm, 43.00 mm): Hierarchical Sheet Pin 'I2C_SDA'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(212.00 mm, 47.00 mm): Hierarchical Sheet Pin 'I2C_SCL'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(212.00 mm, 67.00 mm): Hierarchical Sheet Pin 'PWM_CH1_A'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(212.00 mm, 71.00 mm): Hierarchical Sheet Pin 'PWM_CH1_B'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(212.00 mm, 75.00 mm): Hierarchical Sheet Pin 'PWM_CH2_A'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(212.00 mm, 79.00 mm): Hierarchical Sheet Pin 'PWM_CH2_B'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(212.00 mm, 83.00 mm): Hierarchical Sheet Pin 'PWM_CH3_A'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(212.00 mm, 87.00 mm): Hierarchical Sheet Pin 'PWM_CH3_B'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(212.00 mm, 91.00 mm): Hierarchical Sheet Pin 'PWM_CH4_A'
+[pin_not_connected]: Pin not connected
+    ; error
+    @(212.00 mm, 95.00 mm): Hierarchical Sheet Pin 'PWM_CH4_B'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 120.00 mm): Hierarchical Label 'AC_CH1_A'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 125.00 mm): Hierarchical Label 'AC_CH2_A'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 130.00 mm): Hierarchical Label 'AC_CH3_A'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 135.00 mm): Hierarchical Label 'AC_CH4_A'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 140.00 mm): Hierarchical Label 'AC_CH1_B'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 145.00 mm): Hierarchical Label 'AC_CH2_B'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 150.00 mm): Hierarchical Label 'AC_CH3_B'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 155.00 mm): Hierarchical Label 'AC_CH4_B'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 160.00 mm): Hierarchical Label 'VM_CH1'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 165.00 mm): Hierarchical Label 'VM_CH2'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 170.00 mm): Hierarchical Label 'VM_CH3'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 175.00 mm): Hierarchical Label 'VM_CH4'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 180.00 mm): Hierarchical Label 'PGND_CH1'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 185.00 mm): Hierarchical Label 'PGND_CH2'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 190.00 mm): Hierarchical Label 'PGND_CH3'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 195.00 mm): Hierarchical Label 'PGND_CH4'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 120.00 mm): Hierarchical Label '+3V3'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 125.00 mm): Hierarchical Label 'GND_LOGIC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 130.00 mm): Hierarchical Label 'THROTTLE_CH1_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 135.00 mm): Hierarchical Label 'THROTTLE_CH2_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 140.00 mm): Hierarchical Label 'THROTTLE_CH3_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 145.00 mm): Hierarchical Label 'THROTTLE_CH4_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 150.00 mm): Hierarchical Label 'SW_CH1_EN_N'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 155.00 mm): Hierarchical Label 'SW_CH2_EN_N'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 160.00 mm): Hierarchical Label 'SW_CH3_EN_N'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 165.00 mm): Hierarchical Label 'SW_CH4_EN_N'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 170.00 mm): Hierarchical Label 'SW_ESTOP_N'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 175.00 mm): Hierarchical Label 'SW_MASTER_EN_N'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 180.00 mm): Hierarchical Label 'SW_WIFI_SETUP_N'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 185.00 mm): Hierarchical Label 'LED_WIFI'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 190.00 mm): Hierarchical Label 'LED_CH1_ON'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 195.00 mm): Hierarchical Label 'LED_CH2_ON'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 200.00 mm): Hierarchical Label 'LED_CH3_ON'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 205.00 mm): Hierarchical Label 'LED_CH4_ON'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 210.00 mm): Hierarchical Label 'LED_CH1_FAULT'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 215.00 mm): Hierarchical Label 'LED_CH2_FAULT'
+[label_dangling]: Label not connected
+    ; error
+    @(73.00 mm, 120.00 mm): Hierarchical Label 'LED_CH3_FAULT'
+[label_dangling]: Label not connected
+    ; error
+    @(73.00 mm, 125.00 mm): Hierarchical Label 'LED_CH4_FAULT'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 120.00 mm): Hierarchical Label 'VM_CH1'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 125.00 mm): Hierarchical Label 'PGND_CH1'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 130.00 mm): Hierarchical Label '+5V_LOGIC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 135.00 mm): Hierarchical Label '+3V3'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 140.00 mm): Hierarchical Label 'GND_LOGIC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 120.00 mm): Hierarchical Label '+3V3'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 125.00 mm): Hierarchical Label 'GND_LOGIC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 130.00 mm): Hierarchical Label 'I2C_SDA'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 135.00 mm): Hierarchical Label 'I2C_SCL'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 140.00 mm): Hierarchical Label 'ISENSE_CH1_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 145.00 mm): Hierarchical Label 'ISENSE_CH2_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 150.00 mm): Hierarchical Label 'ISENSE_CH3_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 155.00 mm): Hierarchical Label 'ISENSE_CH4_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 160.00 mm): Hierarchical Label 'NSLEEP_CH1'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 165.00 mm): Hierarchical Label 'NSLEEP_CH2'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 170.00 mm): Hierarchical Label 'NSLEEP_CH3'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 175.00 mm): Hierarchical Label 'NSLEEP_CH4'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 180.00 mm): Hierarchical Label 'NFAULT_CH1'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 185.00 mm): Hierarchical Label 'NFAULT_CH2'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 190.00 mm): Hierarchical Label 'NFAULT_CH3'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 195.00 mm): Hierarchical Label 'NFAULT_CH4'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 200.00 mm): Hierarchical Label 'SW_CH1_EN_N'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 205.00 mm): Hierarchical Label 'SW_CH2_EN_N'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 210.00 mm): Hierarchical Label 'SW_CH3_EN_N'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 215.00 mm): Hierarchical Label 'SW_CH4_EN_N'
+[label_dangling]: Label not connected
+    ; error
+    @(73.00 mm, 120.00 mm): Hierarchical Label 'SW_ESTOP_N'
+[label_dangling]: Label not connected
+    ; error
+    @(73.00 mm, 125.00 mm): Hierarchical Label 'SW_MASTER_EN_N'
+[label_dangling]: Label not connected
+    ; error
+    @(73.00 mm, 130.00 mm): Hierarchical Label 'SW_WIFI_SETUP_N'
+[label_dangling]: Label not connected
+    ; error
+    @(73.00 mm, 135.00 mm): Hierarchical Label 'LED_WIFI'
+[label_dangling]: Label not connected
+    ; error
+    @(73.00 mm, 140.00 mm): Hierarchical Label 'LED_APP'
+[label_dangling]: Label not connected
+    ; error
+    @(73.00 mm, 145.00 mm): Hierarchical Label 'LED_FAULT_GLOBAL'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 120.00 mm): Hierarchical Label 'VM_IN'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 125.00 mm): Hierarchical Label 'PGND_IN'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 130.00 mm): Hierarchical Label 'GND_LOGIC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 135.00 mm): Hierarchical Label '+3V3'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 140.00 mm): Hierarchical Label 'PWM_A'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 145.00 mm): Hierarchical Label 'PWM_B'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 150.00 mm): Hierarchical Label 'NSLEEP'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 155.00 mm): Hierarchical Label 'NFAULT'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 160.00 mm): Hierarchical Label 'IPROPI_RAW'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 165.00 mm): Hierarchical Label 'ISENSE_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 170.00 mm): Hierarchical Label 'TRACK_A'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 175.00 mm): Hierarchical Label 'TRACK_B'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 120.00 mm): Hierarchical Label '+5V_LOGIC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 125.00 mm): Hierarchical Label '+3V3'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 130.00 mm): Hierarchical Label 'GND_LOGIC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 135.00 mm): Hierarchical Label 'I2C_SDA'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 140.00 mm): Hierarchical Label 'I2C_SCL'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 145.00 mm): Hierarchical Label 'THROTTLE_CH1_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 150.00 mm): Hierarchical Label 'THROTTLE_CH2_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 155.00 mm): Hierarchical Label 'THROTTLE_CH3_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 160.00 mm): Hierarchical Label 'THROTTLE_CH4_ADC'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 165.00 mm): Hierarchical Label 'PWM_CH1_A'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 170.00 mm): Hierarchical Label 'PWM_CH1_B'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 175.00 mm): Hierarchical Label 'PWM_CH2_A'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 180.00 mm): Hierarchical Label 'PWM_CH2_B'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 185.00 mm): Hierarchical Label 'PWM_CH3_A'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 190.00 mm): Hierarchical Label 'PWM_CH3_B'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 195.00 mm): Hierarchical Label 'PWM_CH4_A'
+[label_dangling]: Label not connected
+    ; error
+    @(15.00 mm, 200.00 mm): Hierarchical Label 'PWM_CH4_B'
+
+***** Sheet /01_power_input/
+
+***** Sheet /05_panel_controls/
+
+***** Sheet /02_logic_power/
+
+***** Sheet /04_i2c_io/
+
+***** Sheet /CH1_track_channel/
+
+***** Sheet /CH2_track_channel/
+
+***** Sheet /CH3_track_channel/
+
+***** Sheet /CH4_track_channel/
+
+***** Sheet /03_esp32_control/
+
+ ** ERC messages: 132  Errors 132  Warnings 0
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - SPICE model issue
+    - Assigned footprint doesn't match footprint filters

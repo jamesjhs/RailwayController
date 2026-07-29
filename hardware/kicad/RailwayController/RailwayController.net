@@ -1,0 +1,494 @@
+(export
+	(version "E")
+	(design
+		(source "C:\\GitHub\\RailwayController\\hardware\\kicad\\RailwayController\\RailwayController.kicad_sch")
+		(date "2026-07-30T00:21:25")
+		(tool "Eeschema 10.0.5")
+		(sheet
+			(number "1")
+			(name "/")
+			(tstamps "/")
+			(title_block
+				(title "RailwayController Root")
+				(company "RailwayController")
+				(rev)
+				(date)
+				(source "RailwayController.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated scaffold from docs/kicad-schematic-spec.md")
+				)
+				(comment
+					(number "2")
+					(value "Replace placeholders with exact datasheet symbols before PCB layout")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "2")
+			(name "/01_power_input/")
+			(tstamps "/e524714d-710e-474a-964e-df9327d68761/")
+			(title_block
+				(title "01 Power Input")
+				(company "RailwayController")
+				(rev)
+				(date)
+				(source "01_power_input.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated scaffold from docs/kicad-schematic-spec.md")
+				)
+				(comment
+					(number "2")
+					(value "Replace placeholders with exact datasheet symbols before PCB layout")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "3")
+			(name "/05_panel_controls/")
+			(tstamps "/9d9a0b43-a99a-4942-a131-3c37c4bff107/")
+			(title_block
+				(title "05 Panel Controls")
+				(company "RailwayController")
+				(rev)
+				(date)
+				(source "05_panel_controls.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated scaffold from docs/kicad-schematic-spec.md")
+				)
+				(comment
+					(number "2")
+					(value "Replace placeholders with exact datasheet symbols before PCB layout")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "4")
+			(name "/02_logic_power/")
+			(tstamps "/437848d6-5355-4a91-b273-2bdfb20b5398/")
+			(title_block
+				(title "02 Logic Power")
+				(company "RailwayController")
+				(rev)
+				(date)
+				(source "02_logic_power.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated scaffold from docs/kicad-schematic-spec.md")
+				)
+				(comment
+					(number "2")
+					(value "Replace placeholders with exact datasheet symbols before PCB layout")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "5")
+			(name "/04_i2c_io/")
+			(tstamps "/b0e49f14-e6a5-4d61-8d28-51a37da89337/")
+			(title_block
+				(title "04 I2C IO")
+				(company "RailwayController")
+				(rev)
+				(date)
+				(source "04_i2c_io.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated scaffold from docs/kicad-schematic-spec.md")
+				)
+				(comment
+					(number "2")
+					(value "Replace placeholders with exact datasheet symbols before PCB layout")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "6")
+			(name "/CH1_track_channel/")
+			(tstamps "/ab694f83-81b4-466a-9218-3272d3c74628/")
+			(title_block
+				(title "10 Track Channel Template")
+				(company "RailwayController")
+				(rev)
+				(date)
+				(source "10_track_channel.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated scaffold from docs/kicad-schematic-spec.md")
+				)
+				(comment
+					(number "2")
+					(value "Replace placeholders with exact datasheet symbols before PCB layout")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "7")
+			(name "/CH2_track_channel/")
+			(tstamps "/b854f32f-0e72-4ab6-a6ae-3f3d94a29b78/")
+			(title_block
+				(title "10 Track Channel Template")
+				(company "RailwayController")
+				(rev)
+				(date)
+				(source "10_track_channel.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated scaffold from docs/kicad-schematic-spec.md")
+				)
+				(comment
+					(number "2")
+					(value "Replace placeholders with exact datasheet symbols before PCB layout")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "8")
+			(name "/CH3_track_channel/")
+			(tstamps "/1a352c08-3466-48e2-80d8-4f36890f109a/")
+			(title_block
+				(title "10 Track Channel Template")
+				(company "RailwayController")
+				(rev)
+				(date)
+				(source "10_track_channel.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated scaffold from docs/kicad-schematic-spec.md")
+				)
+				(comment
+					(number "2")
+					(value "Replace placeholders with exact datasheet symbols before PCB layout")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "9")
+			(name "/CH4_track_channel/")
+			(tstamps "/9effa882-f292-4ef7-a818-722d89e35437/")
+			(title_block
+				(title "10 Track Channel Template")
+				(company "RailwayController")
+				(rev)
+				(date)
+				(source "10_track_channel.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated scaffold from docs/kicad-schematic-spec.md")
+				)
+				(comment
+					(number "2")
+					(value "Replace placeholders with exact datasheet symbols before PCB layout")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+		(sheet
+			(number "10")
+			(name "/03_esp32_control/")
+			(tstamps "/64fd2e85-b644-4d98-8fd5-0d7021f874ab/")
+			(title_block
+				(title "03 ESP32 Control")
+				(company "RailwayController")
+				(rev)
+				(date)
+				(source "03_esp32_control.kicad_sch")
+				(comment
+					(number "1")
+					(value "Generated scaffold from docs/kicad-schematic-spec.md")
+				)
+				(comment
+					(number "2")
+					(value "Replace placeholders with exact datasheet symbols before PCB layout")
+				)
+				(comment
+					(number "3")
+					(value "")
+				)
+				(comment
+					(number "4")
+					(value "")
+				)
+				(comment
+					(number "5")
+					(value "")
+				)
+				(comment
+					(number "6")
+					(value "")
+				)
+				(comment
+					(number "7")
+					(value "")
+				)
+				(comment
+					(number "8")
+					(value "")
+				)
+				(comment
+					(number "9")
+					(value "")
+				)
+			)
+		)
+	)
+	(components)
+	(groups)
+	(variants)
+	(libparts)
+	(libraries)
+	(nets)
+)

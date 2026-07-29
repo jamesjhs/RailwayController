@@ -116,6 +116,7 @@ Detailed hardware planning documents:
 - [Four-channel centre-biased controller BOM](docs/components-list.md)
 - [Four-channel centre-biased circuit diagram](docs/circuit-diagram.md)
 - [KiCad-ready schematic specification](docs/kicad-schematic-spec.md)
+- [KiCad schematic scaffold](hardware/kicad/RailwayController/README.md)
 
 ## Proposed Circuit Design
 

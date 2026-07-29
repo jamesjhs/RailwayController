@@ -1,0 +1,1532 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "13f40fd5-7f09-4864-b081-90acf2a5af34")
+	(paper "A2")
+	(title_block
+		(title "RailwayController Root")
+		(company "RailwayController")
+		(comment 1 "Generated scaffold from docs/kicad-schematic-spec.md")
+		(comment 2 "Replace placeholders with exact datasheet symbols before PCB layout")
+	)
+	(lib_symbols)
+	(text "CH2 binding note: VM_IN=VM_CH2, PGND_IN=PGND_CH2, PWM_A/PWM_B=PWM_CH2_A/B, NSLEEP=NSLEEP_CH2, NFAULT=NFAULT_CH2, ISENSE_ADC=ISENSE_CH2_ADC, TRACK_A/B=TRK_CH2_A/B"
+		(exclude_from_sim no)
+		(at 158 240 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left)
+		)
+		(uuid "1fda4f35-5abb-40ab-a59e-27a3a86a0557")
+	)
+	(text "CH1 binding note: VM_IN=VM_CH1, PGND_IN=PGND_CH1, PWM_A/PWM_B=PWM_CH1_A/B, NSLEEP=NSLEEP_CH1, NFAULT=NFAULT_CH1, ISENSE_ADC=ISENSE_CH1_ADC, TRACK_A/B=TRK_CH1_A/B"
+		(exclude_from_sim no)
+		(at 158 180 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left)
+		)
+		(uuid "81acd8bf-6c35-4068-adfc-07e6ac8075f0")
+	)
+	(text "RailwayController KiCad scaffold\\nStandard build: four independent 2.5 A max channels.\\nThis file captures sheet hierarchy and named interfaces only; symbols and footprints remain to be selected."
+		(exclude_from_sim no)
+		(at 15 12 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b20acf95-4176-44b5-a220-9cf19b08aee7")
+	)
+	(text "CH3 binding note: VM_IN=VM_CH3, PGND_IN=PGND_CH3, PWM_A/PWM_B=PWM_CH3_A/B, NSLEEP=NSLEEP_CH3, NFAULT=NFAULT_CH3, ISENSE_ADC=ISENSE_CH3_ADC, TRACK_A/B=TRK_CH3_A/B"
+		(exclude_from_sim no)
+		(at 158 300 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left)
+		)
+		(uuid "db58d92e-9a71-429c-b4b8-894471e07c78")
+	)
+	(text "CH4 binding note: VM_IN=VM_CH4, PGND_IN=PGND_CH4, PWM_A/PWM_B=PWM_CH4_A/B, NSLEEP=NSLEEP_CH4, NFAULT=NFAULT_CH4, ISENSE_ADC=ISENSE_CH4_ADC, TRACK_A/B=TRK_CH4_A/B"
+		(exclude_from_sim no)
+		(at 158 360 0)
+		(effects
+			(font
+				(size 1 1)
+			)
+			(justify left)
+		)
+		(uuid "e055160f-0550-4720-a671-ba4aa0fa1b1e")
+	)
+	(sheet
+		(at 92 296)
+		(size 62 54)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "1a352c08-3466-48e2-80d8-4f36890f109a")
+		(property "Sheetname" "CH3_track_channel"
+			(at 92 294.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "10_track_channel.kicad_sch"
+			(at 92 351.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "VM_IN" input
+			(at 92 301 180)
+			(uuid "e9a2235c-5bd2-4dc5-9be9-3f32daa377bf")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PGND_IN" passive
+			(at 92 305 180)
+			(uuid "d9594c34-3a22-4bd2-89a4-95dfa0fe0d51")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "GND_LOGIC" passive
+			(at 92 309 180)
+			(uuid "65ddd855-5e6d-49fd-88a3-001e9ea40556")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "+3V3" input
+			(at 92 313 180)
+			(uuid "e4f47856-0b28-471b-bd5c-26e4a42e8c2b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_A" input
+			(at 92 317 180)
+			(uuid "787225ca-9ba6-44de-baa4-a1e0ccd20b75")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_B" input
+			(at 92 321 180)
+			(uuid "d7b2b46e-f481-4b78-95a8-b68762fefc03")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NSLEEP" input
+			(at 92 325 180)
+			(uuid "c9547ec0-0edd-44ee-adf8-780f0eac4f08")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NFAULT" output
+			(at 154 329 0)
+			(uuid "47f27b0d-e660-474d-88e4-146b4c8323b8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "IPROPI_RAW" output
+			(at 154 333 0)
+			(uuid "d2887438-d0f6-46c5-a265-85b3e855e98b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "ISENSE_ADC" output
+			(at 154 337 0)
+			(uuid "d7056e76-e1e2-4c5d-b0b0-63594d995f52")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "TRACK_A" output
+			(at 154 341 0)
+			(uuid "86eec8dd-faa2-4d5a-9971-cf002dfe81e8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "TRACK_B" output
+			(at 154 345 0)
+			(uuid "20d72cf3-e7b1-4eb3-8408-372932b1b2a4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "RailwayController"
+				(path "/1a352c08-3466-48e2-80d8-4f36890f109a"
+					(page "9")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 92 32)
+		(size 48 34)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "437848d6-5355-4a91-b273-2bdfb20b5398")
+		(property "Sheetname" "02_logic_power"
+			(at 92 30.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "02_logic_power.kicad_sch"
+			(at 92 67.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "VM_CH1" input
+			(at 92 37 180)
+			(uuid "9c124fa8-5ca9-41c6-867a-8de21bff3136")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PGND_CH1" passive
+			(at 92 41 180)
+			(uuid "f5bc4764-bc42-4a2b-85f1-890eda5e0d02")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "+5V_LOGIC" output
+			(at 140 45 0)
+			(uuid "e7edb95a-e385-427f-901c-b6ed31e16411")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "+3V3" output
+			(at 140 49 0)
+			(uuid "7f934221-eff9-4751-ac49-587c81ae75af")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "GND_LOGIC" passive
+			(at 140 53 0)
+			(uuid "c31b98ea-d6ac-46a8-a95c-dcc747d704e5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "RailwayController"
+				(path "/437848d6-5355-4a91-b273-2bdfb20b5398"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 156 26)
+		(size 56 72)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "64fd2e85-b644-4d98-8fd5-0d7021f874ab")
+		(property "Sheetname" "03_esp32_control"
+			(at 156 24.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "03_esp32_control.kicad_sch"
+			(at 156 99.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "+5V_LOGIC" input
+			(at 156 31 180)
+			(uuid "4e05a916-f4ef-4e34-aa67-940996a80446")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "+3V3" input
+			(at 156 35 180)
+			(uuid "20665155-08c9-42f0-aed1-8efc8e09b292")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "GND_LOGIC" passive
+			(at 156 39 180)
+			(uuid "e7bebd31-efc1-40e8-8a9e-a56c7287a159")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "I2C_SDA" bidirectional
+			(at 212 43 0)
+			(uuid "8ca64e6f-d751-4014-81ff-3570b3120dcd")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "I2C_SCL" output
+			(at 212 47 0)
+			(uuid "1258aecc-4204-4f88-8f18-56619d2a96fe")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "THROTTLE_CH1_ADC" input
+			(at 156 51 180)
+			(uuid "9fa6213b-522d-4276-b174-53d8957d408b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "THROTTLE_CH2_ADC" input
+			(at 156 55 180)
+			(uuid "b385179a-181d-4e75-909d-9e9843083e92")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "THROTTLE_CH3_ADC" input
+			(at 156 59 180)
+			(uuid "3e2139b6-b67a-4a35-992c-d4ad91c333e7")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "THROTTLE_CH4_ADC" input
+			(at 156 63 180)
+			(uuid "5c99c34e-47fd-4768-a824-c03721fea24e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_CH1_A" output
+			(at 212 67 0)
+			(uuid "4d8984ba-158a-4226-a209-f3d7287f4baa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_CH1_B" output
+			(at 212 71 0)
+			(uuid "345596ee-4743-4bb6-aef4-afa40c24df88")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_CH2_A" output
+			(at 212 75 0)
+			(uuid "05a8c855-dff8-45a6-8283-a0bf168f9e38")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_CH2_B" output
+			(at 212 79 0)
+			(uuid "03519057-d118-46e7-9f44-10879d0e9f0b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_CH3_A" output
+			(at 212 83 0)
+			(uuid "04128a87-64a4-4385-be82-4dcc040e0383")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_CH3_B" output
+			(at 212 87 0)
+			(uuid "9c5d8733-f606-4a31-a40c-699b6495f291")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_CH4_A" output
+			(at 212 91 0)
+			(uuid "13ef104d-41d7-4f30-8228-b7e4e1fc19d3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_CH4_B" output
+			(at 212 95 0)
+			(uuid "b59e815a-a231-4e94-945f-88be4b9442d2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "RailwayController"
+				(path "/64fd2e85-b644-4d98-8fd5-0d7021f874ab"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 15 125)
+		(size 58 64)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9d9a0b43-a99a-4942-a131-3c37c4bff107")
+		(property "Sheetname" "05_panel_controls"
+			(at 15 123.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "05_panel_controls.kicad_sch"
+			(at 15 190.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "+3V3" input
+			(at 15 130 180)
+			(uuid "60763ee4-e6a6-4215-b935-64cfb250c70d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "GND_LOGIC" passive
+			(at 15 134 180)
+			(uuid "2ebe6d7b-15ff-4a7a-90d9-4461287145d3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "THROTTLE_CH1_ADC" output
+			(at 73 138 0)
+			(uuid "06ec3ee7-25c5-4c4e-bc55-2e11c7f2ef80")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "THROTTLE_CH2_ADC" output
+			(at 73 142 0)
+			(uuid "084d7d34-974a-4786-bba3-1ff52fae501f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "THROTTLE_CH3_ADC" output
+			(at 73 146 0)
+			(uuid "b3753359-edc3-4bc4-a0b1-af6f24214a41")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "THROTTLE_CH4_ADC" output
+			(at 73 150 0)
+			(uuid "0abfe110-f2f4-4562-8d5c-e1313a8b3fe0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "SW_CH1_EN_N" output
+			(at 73 154 0)
+			(uuid "84152c7b-b09d-4c6a-8030-219b4c355d62")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "SW_CH2_EN_N" output
+			(at 73 158 0)
+			(uuid "9e6b6da3-f619-403a-8d7e-b0924d476a26")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "SW_CH3_EN_N" output
+			(at 73 162 0)
+			(uuid "04240eb3-e337-40b3-a503-309491329a40")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "SW_CH4_EN_N" output
+			(at 73 166 0)
+			(uuid "468762a6-0689-42e9-a0e0-57e612941963")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "SW_ESTOP_N" output
+			(at 73 170 0)
+			(uuid "36645d94-9989-4b58-91de-9faa34ff5d4d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "SW_MASTER_EN_N" output
+			(at 73 174 0)
+			(uuid "b67ab356-19f6-4834-b2ad-203bf3b53172")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "SW_WIFI_SETUP_N" output
+			(at 73 178 0)
+			(uuid "10a78dc4-02d0-4b62-a285-51dd350cff8e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "RailwayController"
+				(path "/9d9a0b43-a99a-4942-a131-3c37c4bff107"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 92 356)
+		(size 62 54)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9effa882-f292-4ef7-a818-722d89e35437")
+		(property "Sheetname" "CH4_track_channel"
+			(at 92 354.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "10_track_channel.kicad_sch"
+			(at 92 411.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "VM_IN" input
+			(at 92 361 180)
+			(uuid "3caafcc4-567e-47de-a195-f59a27f3a162")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PGND_IN" passive
+			(at 92 365 180)
+			(uuid "9067893a-de33-40aa-b0cb-60cdfbeebe96")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "GND_LOGIC" passive
+			(at 92 369 180)
+			(uuid "4a8d3901-e206-4e94-a756-e865ab19d8e5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "+3V3" input
+			(at 92 373 180)
+			(uuid "b4c4f37b-1861-4947-9b75-4277b1151a83")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_A" input
+			(at 92 377 180)
+			(uuid "85562594-ebf4-4852-a665-8743769732f5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_B" input
+			(at 92 381 180)
+			(uuid "a598097a-3dc7-4a84-920a-32b791f385e4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NSLEEP" input
+			(at 92 385 180)
+			(uuid "e9cadad9-9caf-4db4-8de5-2b6faff8df0f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NFAULT" output
+			(at 154 389 0)
+			(uuid "12081714-8601-4934-b09c-f46de6a67d8c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "IPROPI_RAW" output
+			(at 154 393 0)
+			(uuid "6a502cba-7797-4834-8815-63fa9bca921c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "ISENSE_ADC" output
+			(at 154 397 0)
+			(uuid "8660e3c8-047d-43e0-b9a9-f49173115589")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "TRACK_A" output
+			(at 154 401 0)
+			(uuid "9722e186-3f6a-4920-88ab-a4ea2cd3fdc3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "TRACK_B" output
+			(at 154 405 0)
+			(uuid "76b69621-319b-4686-b542-6114fdbdf51a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "RailwayController"
+				(path "/9effa882-f292-4ef7-a818-722d89e35437"
+					(page "10")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 92 176)
+		(size 62 54)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ab694f83-81b4-466a-9218-3272d3c74628")
+		(property "Sheetname" "CH1_track_channel"
+			(at 92 174.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "10_track_channel.kicad_sch"
+			(at 92 231.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "VM_IN" input
+			(at 92 181 180)
+			(uuid "5dae5041-ac09-43f4-a242-4a845f83b9ca")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PGND_IN" passive
+			(at 92 185 180)
+			(uuid "5ffc94cf-9c7a-41bd-bdf1-e3d74b8aab53")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "GND_LOGIC" passive
+			(at 92 189 180)
+			(uuid "f60ed95b-5e44-4e1a-84d7-ec0d3289f225")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "+3V3" input
+			(at 92 193 180)
+			(uuid "372f71a1-524d-4793-bb4e-6a178fe2a5bf")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_A" input
+			(at 92 197 180)
+			(uuid "28b363c7-9738-4b31-8fc0-9fc4a4e31109")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_B" input
+			(at 92 201 180)
+			(uuid "e636a58b-b6a4-4b77-a6d2-7b5ad75db70a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NSLEEP" input
+			(at 92 205 180)
+			(uuid "434bad3e-15ee-4752-a861-2d1a6de91f44")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NFAULT" output
+			(at 154 209 0)
+			(uuid "dff92356-890d-46aa-a02a-e8e2f973a456")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "IPROPI_RAW" output
+			(at 154 213 0)
+			(uuid "928c6b76-5565-4847-a437-6e50002c7f01")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "ISENSE_ADC" output
+			(at 154 217 0)
+			(uuid "6cad92a4-39db-4391-a9c0-0cc167b51c5b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "TRACK_A" output
+			(at 154 221 0)
+			(uuid "b1269fe6-758e-4aff-85cc-70478dbd4333")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "TRACK_B" output
+			(at 154 225 0)
+			(uuid "c446e075-19b3-42a5-8bcd-1e0cbcb82928")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "RailwayController"
+				(path "/ab694f83-81b4-466a-9218-3272d3c74628"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 92 80)
+		(size 52 78)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b0e49f14-e6a5-4d61-8d28-51a37da89337")
+		(property "Sheetname" "04_i2c_io"
+			(at 92 78.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "04_i2c_io.kicad_sch"
+			(at 92 159.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "+3V3" input
+			(at 92 85 180)
+			(uuid "f54b674e-8e8e-4b24-948b-626d99552d58")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "GND_LOGIC" passive
+			(at 92 89 180)
+			(uuid "ae5b3e3b-f9ea-4767-bb4b-364b914a1ffb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "I2C_SDA" bidirectional
+			(at 92 93 180)
+			(uuid "cc5aa3ec-0aff-4fb6-874f-e482793c752e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "I2C_SCL" input
+			(at 92 97 180)
+			(uuid "fcae1c3a-c3e5-425c-a74d-bc75120b091a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "ISENSE_CH1_ADC" input
+			(at 92 101 180)
+			(uuid "ed690417-1a0e-4c9b-b0ea-003401250479")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "ISENSE_CH2_ADC" input
+			(at 92 105 180)
+			(uuid "c6f9132e-473e-4411-93cb-14a0fb8d68d5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "ISENSE_CH3_ADC" input
+			(at 92 109 180)
+			(uuid "8ad50115-1169-478b-b194-5e90d85b0c9d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "ISENSE_CH4_ADC" input
+			(at 92 113 180)
+			(uuid "72c350b5-3736-4ccf-b3ca-d5763922735d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NSLEEP_CH1" output
+			(at 144 117 0)
+			(uuid "98cea9f3-a9d4-4268-98b2-df5493a1ae39")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NSLEEP_CH2" output
+			(at 144 121 0)
+			(uuid "6bdb19d6-bd40-4e15-a87d-12a33729bf34")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NSLEEP_CH3" output
+			(at 144 125 0)
+			(uuid "84486c46-a019-412a-850e-ae27ae05edb5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NSLEEP_CH4" output
+			(at 144 129 0)
+			(uuid "a696de8b-6f84-4682-9b83-49ba475413c6")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NFAULT_CH1" input
+			(at 144 133 0)
+			(uuid "b5c892e0-60a7-4ec3-a4f3-d29f5170b5f2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NFAULT_CH2" input
+			(at 144 137 0)
+			(uuid "e7f9c604-7769-466c-a005-487910175fdf")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NFAULT_CH3" input
+			(at 144 141 0)
+			(uuid "c35a31da-a3bc-4af3-b6f7-0f24cc9221e4")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NFAULT_CH4" input
+			(at 144 145 0)
+			(uuid "6e9929d0-ee74-4487-a6dc-c5f941995582")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "SW_CH1_EN_N" input
+			(at 92 149 180)
+			(uuid "d88f717e-ac9e-4719-a5f2-53de028091e8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "SW_CH2_EN_N" input
+			(at 92 153 180)
+			(uuid "64d66a30-4d26-4274-8300-041f9498bdb5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "RailwayController"
+				(path "/b0e49f14-e6a5-4d61-8d28-51a37da89337"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 92 236)
+		(size 62 54)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "b854f32f-0e72-4ab6-a6ae-3f3d94a29b78")
+		(property "Sheetname" "CH2_track_channel"
+			(at 92 234.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "10_track_channel.kicad_sch"
+			(at 92 291.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "VM_IN" input
+			(at 92 241 180)
+			(uuid "29766660-ff0a-4c00-a2f9-fd1dc2a93f61")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PGND_IN" passive
+			(at 92 245 180)
+			(uuid "54ec367e-2520-48e0-a3bd-c0fd1d5b9121")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "GND_LOGIC" passive
+			(at 92 249 180)
+			(uuid "36cfa980-b7c5-454a-ab1f-c843ea74690c")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "+3V3" input
+			(at 92 253 180)
+			(uuid "01cb2dd0-1f85-42d9-a783-c463bf285bd2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_A" input
+			(at 92 257 180)
+			(uuid "1b110d05-796a-4546-a0fd-52fd5fae3bd8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PWM_B" input
+			(at 92 261 180)
+			(uuid "46837ec4-f376-4172-8108-60108755a467")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NSLEEP" input
+			(at 92 265 180)
+			(uuid "2e2c9921-d61d-41bb-802f-3b5dda59953a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "NFAULT" output
+			(at 154 269 0)
+			(uuid "b5f08325-7839-4408-86fb-59a7db6508cd")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "IPROPI_RAW" output
+			(at 154 273 0)
+			(uuid "47d54d0e-d48b-4ef0-9a30-0b851dfe4a93")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "ISENSE_ADC" output
+			(at 154 277 0)
+			(uuid "57e06da8-6426-4229-b5bf-cc6f487a2f88")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "TRACK_A" output
+			(at 154 281 0)
+			(uuid "3a50ff07-48c3-45cb-95ac-2debc042f6ea")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "TRACK_B" output
+			(at 154 285 0)
+			(uuid "2e0e99b0-10b5-47f5-a7db-b62d9dcf06c8")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "RailwayController"
+				(path "/b854f32f-0e72-4ab6-a6ae-3f3d94a29b78"
+					(page "8")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 15 32)
+		(size 58 76)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "e524714d-710e-474a-964e-df9327d68761")
+		(property "Sheetname" "01_power_input"
+			(at 15 30.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "01_power_input.kicad_sch"
+			(at 15 109.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "AC_CH1_A" passive
+			(at 15 37 180)
+			(uuid "99a087b0-cbb4-4097-96c7-4cf330e5435a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "AC_CH1_B" passive
+			(at 15 41 180)
+			(uuid "60b675be-9c4a-434e-9cb1-d7109d59d8aa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "AC_CH2_A" passive
+			(at 15 45 180)
+			(uuid "e69c68b4-c30e-4241-b608-7260485d4e4b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "AC_CH2_B" passive
+			(at 15 49 180)
+			(uuid "003c4fa4-7e2f-4f5f-a34f-8e12e3112124")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "AC_CH3_A" passive
+			(at 15 53 180)
+			(uuid "8563bb1e-183a-455a-82c5-10e08e77bc0a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "AC_CH3_B" passive
+			(at 15 57 180)
+			(uuid "b8d3d0f4-ef89-4312-8e69-27c3bff3c91f")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "AC_CH4_A" passive
+			(at 15 61 180)
+			(uuid "e7b18015-7530-435f-8e9f-4bd46e51c52b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "AC_CH4_B" passive
+			(at 15 65 180)
+			(uuid "8ce0c148-19d6-4b81-ac4c-ae730182a604")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "VM_CH1" output
+			(at 73 69 0)
+			(uuid "d50fd4cd-7bee-4828-a720-4da1a2602800")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PGND_CH1" passive
+			(at 73 73 0)
+			(uuid "08f8636e-d2a7-4c51-8f08-3f6a13092ca5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "VM_CH2" output
+			(at 73 77 0)
+			(uuid "524a6bb0-5436-4c4d-8023-19092a8ac4f2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PGND_CH2" passive
+			(at 73 81 0)
+			(uuid "354006dc-9872-4542-8a15-6cdbe6a3e019")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "VM_CH3" output
+			(at 73 85 0)
+			(uuid "5077fe87-cff2-4e4c-a8a2-d303dc6dc7c2")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PGND_CH3" passive
+			(at 73 89 0)
+			(uuid "30e888fe-7686-4870-b76f-f01df08a6b24")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "VM_CH4" output
+			(at 73 93 0)
+			(uuid "fbefee29-8416-4436-b982-38caa7b59494")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "PGND_CH4" passive
+			(at 73 97 0)
+			(uuid "69820c5c-d146-4e80-a1a7-56cb1c879c1e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "RailwayController"
+				(path "/e524714d-710e-474a-964e-df9327d68761"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)
