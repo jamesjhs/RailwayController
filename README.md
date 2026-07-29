@@ -34,8 +34,15 @@ Project documentation and design notes should cite official or trusted sources w
 - [MDN Web App Manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest) and [web.dev Web App Manifest](https://web.dev/learn/pwa/web-app-manifest) for manifest structure, icons, theme metadata, and app installation expectations.
 - [Espressif ESP32 Technical Reference Manual](https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf) for ESP32 peripherals, Wi-Fi, timers, GPIO, PWM/LEDC behaviour, and embedded constraints.
 - [Texas Instruments LM317 datasheet](https://www.ti.com/lit/ds/symlink/lm317.pdf) and [Texas Instruments LM137/LM337 datasheet](https://www.ti.com/lit/ds/symlink/lm137.pdf) for adjustable positive and negative regulator operating limits, thermal behaviour, and protection characteristics.
+- [Texas Instruments DRV8876 datasheet](https://www.ti.com/lit/ds/symlink/drv8876.pdf) for a protected brushed-DC H-bridge with integrated current sensing, current regulation, and fault reporting.
+- [Texas Instruments DRV8251A product and datasheet](https://www.ti.com/product/DRV8251A) for a higher-voltage 50 V, 4.1 A H-bridge option with current-sense feedback in the same protected brushed-DC motor-driver class.
+- [Littelfuse TVS diode application guidance](https://www.littelfuse.com/assetdocs/tvs-diode-overview-application-note?assetguid=26685cec-30be-4b68-b9f2-6956384c9129) for suppressing transients from inductive load switching.
+- [Littelfuse PolySwitch resettable PPTC devices](https://www.littelfuse.com/products/fuses-overcurrent-protection/polyswitch-resettable-pptc-devices) for resettable over-current protection selection.
+- [Vishay aluminium capacitor power-supply guidance](https://www.vishay.com/docs/49663/49663_pl0359.pdf) for ripple-current and smoothing-capacitor design considerations.
+- [BS EN IEC 61558-1 overview](https://www.thenbs.com/publicationindex/documents/details?DocId=326902&Pub=BSI) and [BS EN IEC 61558-2-6 preview](https://webstore.ansi.org/preview-pages/BSI/preview_30158174.pdf) for safety-isolating transformer requirements.
 - [NMRA Standards and Recommended Practices](https://www.nmra.org/index-nmra-standards-and-recommended-practices) and [NMRA electrical guidance](https://www.nmra.org/electrical) for model railway electrical conventions, block wiring concepts, and compatibility considerations.
 - [NMRA Digital Command Control resources](https://www.nmra.org/digital-command-control-dcc) as a comparison point, even though this project currently targets conventional two-rail DC/PWM control rather than full DCC.
+- [Hornby analogue control category](https://uk.hornby.com/catalogue/track-and-power/analogue-controllers) for the project compatibility target of traditional 12 V DC analogue model railway operation.
 - [jamesjhs/taskit](https://github.com/jamesjhs/taskit) as a practical repository reference for PWA structure, app assets, icons, and installable web app conventions.
 
 Additional references should be recorded in the development log when they are used for design decisions.
@@ -83,7 +90,7 @@ Additional references should be recorded in the development log when they are us
 Planned hardware areas:
 
 - ESP32 WROOM Devkit 1 controller board.
-- Step-down 40v AC power transformer suitable for model railway use.
+- Step-down 12 V AC power transformer suitable for model railway use.
 - Bridge rectifier sized for expected current and thermal load.
 - Smoothing capacitors sized for the rectified supply and load ripple.
 - LM317 and LM337 regulator stages where appropriate for adjustable regulated rails or reference/control sections.
@@ -95,55 +102,381 @@ Planned hardware areas:
 
 Final component values, schematics, PCB layouts, and build instructions must be validated before being presented as build-ready.
 
+Detailed hardware planning documents:
+
+- [Four-channel centre-biased controller BOM](docs/components-list.md)
+- [Four-channel centre-biased circuit diagram](docs/circuit-diagram.md)
+
+## Proposed Circuit Design
+
+This is the initial safe educational circuit direction. It is a low-voltage design concept to be validated by calculation, simulation, bench testing with dummy loads, and then controlled railway testing. It is not yet a certified product design.
+
+### Safety Boundary
+
+- Use only a certified, enclosed, safety-isolating AC wall transformer or plug-top transformer for the railway supply. The project PCB must receive low-voltage AC only; no mains wiring should appear on the educational controller PCB.
+- Recommended starting supply: 12 V AC secondary, current-limited by transformer rating, with an accessible low-voltage connector. Higher secondaries must not be used until the rectified bus voltage, PWM duty cap, heat, and motor compatibility have been validated.
+- Add a primary-side fuse only if it is part of a certified transformer assembly. On the controller PCB, add a secondary-side fuse or resettable PPTC sized below the transformer and motor-driver limits.
+- Keep logic ground and track power ground joined at one deliberate star point after rectification, unless a later isolated-control design is selected.
+- Use an enclosure, strain relief, covered terminals, labelled polarity, heatsinks where required, and ventilation slots around hot components.
+
+### Power Path
+
+```text
+Certified low-voltage AC transformer
+        |
+        | 12 V AC isolated secondary
+        v
+PCB input fuse or PPTC
+        |
+        v
+Bridge rectifier, at least 4 A and at least 100 V reverse rating
+        |
+        v
+Bulk smoothing capacitor bank
+        |
+        +---- TVS diode across DC bus
+        |
+        +---- Motor VM rail to protected H-bridge driver
+        |
+        +---- LM317 regulated auxiliary rail
+        |
+        +---- Buck or LDO 5 V / 3.3 V logic rail for ESP32
+```
+
+Recommended initial values:
+
+- `F1`: 1.5 A to 2.0 A slow-blow fuse or resettable PPTC, selected after measuring worst-case locomotive stall current. Use one fuse per track channel if multiple channels are built.
+- `BR1`: 4 A or higher bridge rectifier with generous voltage margin, mounted with copper area or heatsinking suitable for the measured load.
+- `Cbulk`: 2,200 uF to 4,700 uF electrolytic capacitor, at least 35 V rating, low ESR preferred, ripple-current rating checked against load current and rectifier frequency.
+- `Cceramic`: 100 nF ceramic capacitor close to the bridge/DC bus and close to each IC supply pin.
+- `TVS1`: bidirectional or unidirectional TVS across the rectified motor DC bus, selected so normal peak bus voltage does not conduct but motor transients are clamped below driver limits.
+- `Drev`: series Schottky diode or ideal-diode reverse-protection stage on auxiliary rails where accidental polarity reversal is possible.
+
+The rectified DC bus from 12 V AC can approach about 16 V to 18 V with light load after diode drops and transformer regulation, so all bus-connected parts should be rated comfortably above that. A 35 V capacitor is the minimum practical starting point; 50 V gives better margin. Firmware must also set a maximum duty cycle so the effective track output is capped for 12 V analogue operation:
+
+```text
+max_pwm_duty = 12.0 / measured_dc_bus_voltage
+```
+
+For example, an 18 V measured DC bus should start with a maximum duty of about 67 percent before per-locomotive calibration lowers it further if needed.
+
+### Motor Output Stage
+
+Use a protected brushed-DC H-bridge driver per track channel. The preferred design part is `DRV8876`, because the TI datasheet specifies an integrated N-channel H-bridge, current sensing, current regulation, `IPROPI` current feedback, and `nFAULT` reporting. `DRV8251A` or another validated 50 V, 4 A class protected H-bridge may be evaluated as an alternate if the design no longer needs a dedicated fault-reporting pin.
+
+```text
+ESP32 GPIO PWM_A ----> H-bridge IN1
+ESP32 GPIO DIR/PWM_B -> H-bridge IN2
+ESP32 GPIO ENABLE ---> H-bridge nSLEEP or enable control
+H-bridge nFAULT -----> ESP32 fault input with pull-up
+H-bridge current ----> ESP32 ADC input through RC filter, where supported
+H-bridge OUT1/OUT2 --> Track channel through output fuse/PTC and terminal block
+```
+
+Design rules:
+
+- Use the ESP32 LEDC PWM peripheral for throttle output.
+- Clamp the maximum PWM duty cycle from measured bus voltage so the effective track voltage remains within the intended 12 V analogue range.
+- Start with PWM above the audible range where motor behaviour allows, then test older motors for heat, smooth low-speed running, and noise. If older open-frame motors behave poorly, document lower-frequency alternatives and their trade-offs.
+- Direction changes must pass through stop: ramp PWM to zero, wait for motor decay, switch H-bridge direction, then ramp up again.
+- Current limit must be set below the transformer, driver, PCB trace, connector, and wiring limits.
+- `nFAULT` must immediately force software stop and light the affected channel fault indicator.
+- `IPROPI` current feedback should be sampled by the ESP32 ADC for telemetry and early fault detection, but hardware current limiting must not depend on firmware.
+- Add an output terminal block per channel and keep track wiring physically separated from logic wiring.
+
+### Four-Locomotive Peak Sizing
+
+The design target is four older loaded OO-gauge locomotives starting at the same time, either one per channel or all enabled within the same operating moment. Published manufacturer material confirms the project should remain compatible with traditional 12 V DC analogue operation, but exact stall current depends heavily on motor age, magnet condition, lubrication, gearing, wheel slip, load, and track condition. Until measured data exists for the actual locomotives, use this conservative sizing model:
+
+| Quantity | Assumption | Calculation |
+| --- | --- | --- |
+| Expected older loaded locomotive startup/stall current | 2.0 A per locomotive | Conservative design allowance for older motors and heavy load. |
+| Simultaneous locomotives | 4 | Four channels or four engines starting together. |
+| Controlled peak output current | 8.0 A | `2.0 A * 4` |
+| Per-channel electrical design limit | 2.5 A | 25 percent above the expected 2.0 A locomotive peak, then electronically limited. |
+| Total controlled output limit | 10.0 A | `2.5 A * 4` |
+| Distribution-component margin | 15.0 A minimum | 50 percent above the 10.0 A controlled total. |
+
+Circuit implications:
+
+- Use a certified isolated `12 V AC, 10 A` transformer or four separately isolated `12 V AC, 2.5 A` secondaries for the four-channel build. The multi-secondary design is preferred because each channel has a naturally limited energy source.
+- Use a `25 A` or larger bridge rectifier with a heatsink or PCB copper sized from measured temperature rise. This gives more than 50 percent overhead above the 15 A distribution-margin target.
+- Use DC bus wiring, connectors, terminal blocks, and PCB copper sized for at least `15 A` continuous in the shared input path.
+- Use one protected H-bridge per channel, each rated above the configured `2.5 A` channel current limit and validated thermally with the chosen PCB/heatsink arrangement. A 40 V driver is acceptable only when the TVS clamp, layout, and measured transients preserve the voltage margin.
+- Use one per-channel fuse or PPTC with a hold current above normal running current and a trip/current-limit behaviour below the channel wiring and driver limit. Do not rely on the shared transformer fuse to protect a single derailed locomotive.
+- Use `Cbulk_total` of about `22,000 uF` at `50 V`, split physically around the driver inputs, with ripple-current rating checked against the rectified load. Add local ceramic and low-ESR capacitors at each H-bridge as required by the driver datasheet.
+- Add a low-voltage DC-bus inrush-control method, such as an NTC limiter or pre-charge path, because a large smoothing capacitor bank can create high plug-in current even though the transformer output is isolated.
+
+Worst-case rectified bus estimate:
+
+```text
+nominal_secondary = 12 V AC RMS
+no_load_transformer_rise = 20 percent
+mains_high_tolerance = 10 percent
+worst_secondary = 12.0 * 1.20 * 1.10 = 15.84 V AC RMS
+worst_bus_peak = 15.84 * sqrt(2) - 1.4 = about 21.0 V DC
+voltage_design_margin = 21.0 * 1.5 = 31.5 V
+```
+
+The four-channel build therefore uses `50 V` rated capacitors, `50 V` class motor drivers where practical, `50 V` or higher rated low-voltage wiring/connectors, and a TVS selected so it does not conduct at the worst normal bus voltage but clamps transients below the motor-driver absolute maximum rating. A `40 V` driver can be used only after the TVS clamp, layout, and measured transient behaviour prove enough margin.
+
+The firmware duty cap remains mandatory:
+
+```text
+max_pwm_duty = 12.0 / measured_dc_bus_voltage
+```
+
+At the calculated worst normal bus of about `21.0 V`, the starting maximum duty is about `57 percent`. This protects motors from seeing a sustained effective voltage above the traditional 12 V DC target while still allowing the high-current bus to supply short startup torque.
+
+### LM317 And LM337 Regulator Use
+
+The initial design keeps LM317/LM337 parts in auxiliary and educational roles, not as the main high-current speed controller. This avoids using linear regulators as hot, inefficient motor throttles while still teaching adjustable regulation safely.
+
+- `U2 LM317`: adjustable positive auxiliary rail, initially set to 12 V for relays, indicators, or accessory logic where required.
+- `U3 LM317` or a modern buck module: 5 V rail feeding a known-good 3.3 V regulator for the ESP32 board, depending on the chosen ESP32 module.
+- `U4 LM337`: optional negative reference rail for analogue bench experiments, centre-zero throttle input conditioning, or op-amp experiments. It should be omitted from the first minimal digital-only build if no negative rail is required.
+- Follow the LM317/LM337 datasheet requirements for input/output capacitors, adjustment resistor network, dropout voltage, protection diodes, and heatsinking.
+- Do not feed ESP32 GPIO or ADC pins with negative voltage. Any analogue input derived from an LM337-assisted circuit must be level-shifted and clamped into the ESP32's safe input range.
+
+### Control And Status I/O
+
+- `STOP`: physical normally-open emergency stop button to an ESP32 input, with firmware configured so activation disables all channel outputs. Stop activation should be acted on immediately; release/re-arm should be debounced and require deliberate acknowledgement.
+- `ENABLE`: optional physical guarded master switch to enable track output after boot.
+- `CH_ENABLE`: four maintained per-channel on/off switches. Each switch input should use a fail-safe pull-up or pull-down arrangement, an RC debounce network such as 10 kOhm and 100 nF, and firmware debounce requiring a stable state for about 25 ms to 50 ms. A channel switch in the off position is a safety gate and forces that channel to stop regardless of PWA or throttle demand.
+- `THROTTLE`: four 10 kOhm linear centre-detent potentiometers into ESP32 ADC1 pins through 1 kOhm series resistors and 100 nF capacitors to ground for input protection and low-pass noise filtering.
+- `DIR`: derived from each throttle's centre-biased position: anti-clockwise reverse, centre stop, clockwise forward.
+- `LED_POWER`: one LED for logic power.
+- `LED_CHANNEL_ACTIVE`: one LED per channel, driven from ESP32 GPIO through a resistor.
+- `LED_FAULT`: one red LED per channel, driven from the driver `nFAULT` state or ESP32 fault latch.
+- `LED_WIFI`: one LED for Wi-Fi setup/connected state.
+
+### Physical And PWA Control Arbitration
+
+The ESP32 must be the single authority for channel state. Physical controls and PWA controls submit requests; they do not directly drive the track output.
+
+Per channel, firmware should keep:
+
+- `active_source`: `physical` or `pwa`.
+- `last_command_time`: the time of the last meaningful PWA or physical throttle command.
+- `physical_baseline`: the filtered potentiometer value captured when PWA control last took authority.
+- `commanded_speed`, `commanded_direction`, `channel_enabled`, and `fault_latched`.
+
+Control rule:
+
+- The most recently used meaningful control method wins and keeps driving the locomotive.
+- A PWA speed/direction change takes authority immediately and updates `active_source` to `pwa`.
+- After PWA control is active, ordinary potentiometer jitter must not retake control. The physical throttle only becomes authoritative again when its filtered value moves deliberately beyond the captured baseline by a configured takeover threshold, such as at least 3 percent of ADC range for several consecutive samples.
+- When physical control is active, the filtered potentiometer value continues to define speed and direction, with a calibrated centre stop deadband.
+- Per-channel on/off switches are debounced safety gates, not speed sources. Switching a channel off forces stop. Switching it back on restores the latest non-switch speed command only after debounce, fault checks, and ramping rules.
+- The emergency stop, detected faults, brownout, watchdog failure, and invalid output state always override both physical and PWA commands.
+
+Potentiometer handling:
+
+- Sample ADC1 only, because ESP32 ADC2 conflicts with Wi-Fi use.
+- Use analogue RC filtering at the pin, short signal wiring, a solid ground reference, and separation from motor wiring.
+- Apply firmware oversampling or median filtering followed by light smoothing.
+- Use a centre deadband for stop and a separate takeover threshold for source arbitration. The takeover threshold should be wider than ADC noise and mechanical wiper noise so a software-selected speed is not immediately overruled by a nearby physical knob position.
+- Store per-channel centre calibration and end-stop calibration in non-volatile memory only after deliberate calibration.
+
+### Initial Four-Channel Core Bill Of Materials
+
+| Ref | Part | Starting specification | Reason |
+| --- | --- | --- | --- |
+| T1 | Certified safety-isolating wall transformer | 12 V AC, 2.5 A secondary per channel, or 12 V AC, 10 A shared supply | Keeps mains outside the project and provides the controlled current needed for four older loaded locomotives. |
+| F1 | Fuse or PPTC | Per-channel protection selected around 2.5 A channel limit, plus shared input protection for 10 A supply | Limits fault energy from transformer and wiring. |
+| BR1 | Bridge rectifier | At least 25 A, at least 100 V for shared four-channel rectifier; at least 6 A per isolated channel | Rectifies transformer secondary with thermal and startup-current margin. |
+| C1 | Electrolytic smoothing capacitor | About 22,000 uF total for shared four-channel bus, 50 V, ripple-current rated | Reduces rectified bus ripple before PWM driver and gives voltage headroom above worst no-load bus. |
+| C2-C5 | Ceramic bypass capacitors | 100 nF near IC supply pins | Controls local high-frequency noise. |
+| TVS1 | TVS diode | Standoff above maximum normal bus, clamp below driver abs max | Suppresses inductive and wiring transients. |
+| U1 | H-bridge motor driver | TI DRV8876 preferred for four-channel fault-aware design; DRV8251A can be evaluated as an alternate | Provides PWM motor drive, current regulation, current feedback, and fault reporting. |
+| U2 | LM317 | TO-220 or suitable package with heatsink as calculated | Adjustable positive auxiliary rail. |
+| U3 | Logic regulator | Efficient 5 V buck plus 3.3 V ESP32 regulator, or validated dev-board input regulator | Avoids overheating the ESP32 supply path. |
+| U4 | LM337 | Optional, fitted only for negative-rail experiments | Supports educational analogue experiments without affecting the minimum build. |
+| R/C network | Sense/filter parts | Datasheet-calculated values | Sets current limit and filters current feedback. |
+| SW1 | Emergency stop | Latching or prominent momentary input | Provides immediate user stop path. |
+| J1/J2 | Screw terminals | Rated above channel current | Safe transformer and track connections. |
+| LEDs | Status indicators | Power, Wi-Fi, channel active, channel fault | Makes power and fault states visible. |
+
+### Validation Checklist
+
+- Confirm transformer secondary no-load and full-load voltage.
+- Confirm rectified DC bus voltage stays below capacitor, TVS, and motor-driver limits.
+- Measure each locomotive's free-running, loaded-running, start, and stall current before raising the per-channel current limit above 1 A.
+- Calculate regulator dissipation: `(Vin - Vout) * Iload`, then verify heatsink temperature during continuous operation.
+- Set current limit using the motor-driver datasheet equations and verify with a dummy load before connecting locomotives.
+- Test short-circuit response at the track terminals with current-limited bench equipment first.
+- Test old and modern locomotive stall current individually before setting production current limits.
+- Verify ESP32 brownout behaviour: outputs must remain off during boot, reset, Wi-Fi reconnect, firmware crash, and low-voltage recovery.
+- Check PCB trace widths, connector ratings, fuse ratings, wire gauge, and enclosure temperature at sustained load.
+
 ## Planned Development Phases
 
 ### Phase 0: Repository Foundation
 
+Goal: establish the repository as a serious educational engineering project with a clear safety boundary, traceable design intent, and enough written context that later hardware and firmware work is not guesswork.
+
+Work:
+
 - Establish README, licence, source policy, development log, and contribution conventions.
-- Record initial goals, design constraints, and reference sources.
+- Record the educational origin of the project, the intended users, and the target model railway use case.
+- Define the first design stipulations for local hosting, PWA compliance, ESP32 use, physical controls, and visible fault/status feedback.
+- Capture official and reliable reference sources for PWA design, ESP32 behaviour, regulator use, protected H-bridges, transient suppression, model railway electrical practice, and transformer safety.
+- Create initial hardware planning notes without presenting untested values as build-ready instructions.
+
+Exit criteria:
+
+- The README explains what the project is, why it exists, and what must remain true as it grows.
+- The project has a licence and a documented development log.
+- Safety-critical assumptions are written down and clearly marked as requiring validation.
+- Detailed hardware planning documents are linked from the README.
 
 ### Phase 1: Research And Architecture
 
-- Compare viable output-stage designs for OO-gauge DC/PWM operation.
-- Define safe voltage/current limits for supported locomotive classes.
-- Choose ESP32 framework and project structure.
-- Produce initial block diagram and risk register.
+Goal: turn the concept into a defensible architecture before committing to firmware, PCB layout, or a public build guide.
+
+Work:
+
+- Compare viable output-stage designs for OO-gauge DC/PWM operation, including integrated protected H-bridges, discrete MOSFET H-bridges, relay-assisted polarity switching, and linear-regulator approaches.
+- Define safe voltage and current limits for older Tri-ang, Hornby Tri-ang, Mainline, and modern Hornby locomotives.
+- Keep the project aligned with traditional 12 V DC analogue railway behaviour while accounting for rectified transformer no-load voltage.
+- Select the physical control model: four centre-biased variable resistors, each mapping anti-clockwise to reverse, centre to stop, and clockwise to forward.
+- Decide how ESP32 pins are allocated, avoiding ADC2 for live analogue controls while Wi-Fi is active.
+- Decide which peripherals need expansion: external I2C ADC for current telemetry and I2C GPIO expansion for panel controls, LEDs, sleep enables, and fault inputs.
+- Produce a hardware block diagram, draft BOM, pin map, current-limit strategy, and fault-handling model.
+- Create a risk register covering mains isolation, low-voltage high-current wiring, capacitor inrush, derailment/short-circuit faults, motor transients, thermal behaviour, firmware boot states, and accidental motion.
+
+Exit criteria:
+
+- A preferred architecture is documented with named component classes and alternates.
+- The four-channel current and voltage sizing model is documented with explicit assumptions and safety margins.
+- The centre-biased physical control design is documented and linked from the README.
+- The pin plan avoids known ESP32 Wi-Fi/ADC and boot-strapping traps.
+- Open risks are known before schematic capture begins.
 
 ### Phase 2: PWA Prototype
 
-- Build the branded local web interface.
-- Add app manifest, icons, service worker, responsive layout, and installability checks.
-- Prototype throttle, direction, stop, channel state, Wi-Fi setup, and status LED indicators in software.
+Goal: prove the browser interface can act like a fast, installable local controller rather than a decorative web page.
+
+Work:
+
+- Choose the web stack and embedded serving strategy suitable for ESP32 storage, memory, and latency constraints.
+- Build the branded local web interface as the first screen, centred on railway operation rather than marketing.
+- Add a valid app manifest, maskable icons, favicons, theme colour, offline shell, service worker, cache versioning, and installability checks.
+- Implement four channel controls with speed, direction, stop, enable, power, and fault state.
+- Mirror the physical centre-biased throttle model in the UI so remote and physical operation share the same semantics.
+- Add Wi-Fi setup/provisioning screens for first-time use and network changes.
+- Add local API/websocket client behaviour with reconnect, stale-state warnings, and fail-safe stop behaviour on lost connection.
+- Reuse suitable PWA structure and asset practices from trusted existing repositories such as TaskIt where they fit the embedded ESP32 constraints.
+
+Exit criteria:
+
+- The app installs as a PWA on phone and desktop from the local ESP32-hosted site.
+- The UI remains responsive on the local network and does not require cloud services.
+- Four channel states can be simulated without hardware.
+- Disconnect, reload, and service-worker update behaviour do not create unsafe control ambiguity.
 
 ### Phase 3: Firmware Prototype
 
-- Implement ESP32-hosted web server and control API.
-- Implement PWM output abstraction, direction state, watchdog stop, and fault-state handling.
-- Add persistent configuration for calibration and network setup.
+Goal: make the ESP32 the authoritative controller for physical inputs, PWA commands, PWM outputs, current telemetry, and fail-safe state.
+
+Work:
+
+- Choose the ESP32 framework and repository structure, likely Arduino-ESP32 for approachability or ESP-IDF for stricter production control.
+- Implement the ESP32-hosted web server, static asset serving, and local control API.
+- Implement LEDC PWM output for four H-bridge channels with direction, ramping, braking/coast choice, and stop states.
+- Read four centre-biased analogue throttle inputs on ADC1 with calibration, smoothing, deadband, and per-channel reversal configuration.
+- Read four debounced per-channel enable switches, plus emergency stop and setup controls, through GPIO expansion.
+- Reconcile PWA commands and physical potentiometer changes with a last-meaningful-input-wins arbitration rule, including physical takeover thresholds so ADC noise cannot steal control from the PWA.
+- Read current telemetry from the external ADS1015/ADS1115 and fault/sleep/status lines through MCP23017 GPIO expanders.
+- Implement hardware and software fault handling: driver `nFAULT`, over-current threshold, emergency stop, watchdog timeout, brownout recovery, Wi-Fi reconnect, and invalid command rejection.
+- Store Wi-Fi configuration, throttle calibration, channel names, duty caps, current limits, and safe defaults in non-volatile memory.
+- Add serial diagnostics and a bench-test mode that can exercise outputs only with deliberate user action.
+
+Exit criteria:
+
+- On boot, every channel remains disabled until the firmware has completed safety checks.
+- Physical throttles and PWA commands are reconciled by one documented control-arbitration rule.
+- Direction changes always pass through stop and a settle delay.
+- Faults latch visibly and require deliberate acknowledgement before re-enable.
+- Firmware can run a full simulated-control session with dummy outputs and logged telemetry.
 
 ### Phase 4: Bench Electronics
 
-- Prototype rectification, smoothing, regulator, and driver stages on the bench.
-- Measure voltage, current, ripple, PWM behaviour, heat, and fault response with dummy loads before connecting track or locomotives.
-- Document safe test procedures and known limits.
+Goal: validate the power and motor-control electronics with instruments and dummy loads before any locomotive or track is connected.
+
+Work:
+
+- Build and test the isolated low-voltage AC input, fuse/PPTC protection, bridge rectifier, smoothing capacitors, TVS clamp, bleed resistor, and inrush-limiting path.
+- Measure transformer no-load voltage, full-load voltage, rectified bus voltage, ripple, capacitor discharge time, and inrush behaviour.
+- Validate the buck regulator, optional LM317/LM337 auxiliary rails, thermal behaviour, and ESP32 supply stability.
+- Prototype one H-bridge channel first, then repeat across four channels only after the single-channel design behaves predictably.
+- Set hardware current regulation from datasheet equations, then verify with current-limited bench supply and dummy loads.
+- Test short-circuit handling, fault reporting, thermal rise, reset/retry behaviour, and software latch handling.
+- Measure PWM waveform quality, switching noise, supply dips, and current telemetry accuracy.
+- Document every test setup, instrument reading, limit, and design change.
+
+Exit criteria:
+
+- A single channel can drive dummy loads through the full forward/stop/reverse range without unsafe heat or unstable behaviour.
+- A deliberate output short is detected and handled without damaging the driver, wiring, transformer, rectifier, or firmware state.
+- The four-channel power bus can tolerate the calculated startup load and capacitor inrush within component ratings.
+- Actual measured values replace draft assumptions in the README and BOM.
 
 ### Phase 5: Integrated Railway Test
 
-- Test with representative old and modern locomotives.
-- Tune PWM frequency, duty limits, acceleration curves, and protection thresholds.
-- Validate usability from phone, tablet, desktop, and physical controls.
+Goal: prove the controller on real track with representative locomotives while preserving the educational safety boundary.
+
+Work:
+
+- Measure each locomotive's free-running, loaded-running, startup, and stall current before raising per-channel limits.
+- Test older Tri-ang/Hornby Tri-ang motors, Mainline locomotives, and modern Hornby locomotives separately before multi-train operation.
+- Tune PWM frequency, duty cap, acceleration curve, braking/coast behaviour, and centre deadband for smooth low-speed use without overheating older motors.
+- Validate four simultaneous loaded starts against the documented 8 A expected peak and 10 A controlled limit.
+- Test derailments, dirty track, wheel stalls, reverse-direction mistakes, Wi-Fi dropouts, browser reloads, physical emergency stop, and power cycling.
+- Validate usability from phone, tablet, desktop, and physical controls with children supervised and adults using it as a real play controller.
+- Record known locomotive-specific behaviour and safe default profiles.
+
+Exit criteria:
+
+- Representative old and modern locomotives move predictably in forward and reverse from both physical and PWA controls.
+- No single channel fault can energise another channel or defeat the stop/fault state.
+- Four-channel operation stays within measured thermal, voltage, and current limits.
+- The build documentation can name what has actually been tested, not merely what is expected.
 
 ### Phase 6: Build Documentation And Release
 
-- Publish beginner-friendly build guide, diagrams, bill of materials, firmware flashing instructions, and troubleshooting notes.
-- Add compliance checklist for PWA behaviour and electrical safety assumptions.
+Goal: turn the validated prototype into a reproducible educational release that a careful builder can follow without hidden knowledge.
+
+Work:
+
+- Publish beginner-friendly build guide, circuit diagrams, bill of materials, enclosure notes, wiring diagrams, calibration instructions, firmware flashing instructions, and troubleshooting notes.
+- Replace provisional component values with validated values, supplier-neutral specifications, and clear alternates.
+- Add a PWA compliance checklist covering manifest, icons, service worker, offline behaviour, installability, cache update, and local-network operation.
+- Add an electrical validation checklist covering transformer isolation, fusing, short-circuit response, current limits, thermal measurements, TVS selection, capacitor discharge, and enclosure safety.
+- Add firmware release notes, versioning, known limitations, and safe update/recovery instructions.
+- Add photos or diagrams showing the completed educational build and safe wiring separation.
 - Tag the first reproducible educational release.
+
+Exit criteria:
+
+- A careful builder can reproduce the controller from the repository without guessing safety-critical values.
+- Documentation clearly distinguishes validated instructions from future experiments.
+- The release contains firmware, PWA assets, hardware docs, BOM, safety notes, and test evidence.
+- The repository has a changelog entry and version tag for the first educational release.
 
 ## Development Progress
 
-| Date | Phase | Progress |
-| --- | --- | --- |
-| 2026-07-29 | Phase 0 | Repository initialised with GPL-3.0 licence and project README describing aims, background, design stipulations, sources, hardware requirements, phases, and development log. |
+Current status as of 2026-07-29: the project is in **Phase 1: Research And Architecture**. Phase 0 is complete. Phase 1 has meaningful documentation progress, but it is not complete until component calculations, a schematic-ready architecture, and a formal risk register are finished. Firmware, PWA implementation, bench electronics, integrated railway testing, and release documentation have not started.
+
+| Phase | Status | Evidence | Remaining work |
+| --- | --- | --- | --- |
+| Phase 0: Repository Foundation | Complete | GPL-3.0 licence, README, aims, background, design stipulations, trusted sources, hardware direction, development log. | Add contribution conventions if external contributors are expected. |
+| Phase 1: Research And Architecture | In progress | Source-backed circuit direction, four-locomotive peak sizing, centre-biased control decision, debounced channel-enable switch decision, draft BOM, circuit diagram, ESP32 pin/peripheral strategy, last-input-wins arbitration model. | Calculate final DRV8876 VREF/IPROPI values, select exact TVS/fuse/inrush parts after measurements, create formal risk register, produce schematic-ready design. |
+| Phase 2: PWA Prototype | Not started | PWA goals and TaskIt reference policy are documented. | Choose web stack, create app shell, manifest, service worker, icons, and simulated four-channel UI. |
+| Phase 3: Firmware Prototype | Not started | Firmware requirements are documented. | Choose ESP32 framework, implement web server, PWM state machine, ADC reads, I2C peripherals, safety latch, and persistent config. |
+| Phase 4: Bench Electronics | Not started | Bench-validation checklist exists. | Build one-channel bench prototype, measure bus/regulator/driver behaviour, validate protection, then scale to four channels. |
+| Phase 5: Integrated Railway Test | Not started | Test goals and locomotive classes are documented. | Measure real locomotives, tune PWM/current limits, validate physical and PWA controls under railway conditions. |
+| Phase 6: Build Documentation And Release | Not started | Documentation outline exists. | Publish build guide, validated BOM, flashing instructions, troubleshooting, compliance checks, and first release tag. |
 
 ## Development Log
 
@@ -152,6 +485,9 @@ Final component values, schematics, PCB layouts, and build instructions must be 
 - Created the initial project documentation.
 - Captured the core aim: an ESP32-hosted local PWA for controlling a two-rail OO-gauge railway with variable speed and forward/reverse operation.
 - Recorded educational motivation, target locomotive compatibility, PWA expectations, safety principles, hardware direction, and staged development plan.
+- Added an initial source-backed circuit design using an isolated low-voltage AC supply, bridge rectification, smoothing, protected H-bridge PWM motor drive, LM317/LM337 auxiliary regulation, status LEDs, and a bench-validation checklist.
+- Added a four-channel centre-biased variable-resistor hardware design with complete draft bill of materials and circuit diagram.
+- Added debounced per-channel physical on/off switches and a documented control-arbitration rule: the most recent meaningful PWA or physical throttle command persists, while switch-off, emergency stop, and faults remain safety overrides.
 
 ## Licence
 
