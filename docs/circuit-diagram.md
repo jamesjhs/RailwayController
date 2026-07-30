@@ -1,6 +1,8 @@
 # Four-Channel Centre-Biased Circuit Diagram
 
-This diagram shows the intended electrical architecture for four centre-biased variable-resistor throttles. It is suitable for schematic capture in KiCad after bench calculations are complete.
+This diagram shows the intended electrical architecture for four centre-biased variable-resistor throttles. The physical assembly target is 0.1 inch (2.54 mm) stripboard/veroboard for logic, with separately supported heavy wiring and terminals for track power. No loose surface-mount component is to be hand-soldered. Factory-assembled ESP32, ADC, regulator, and motor-driver modules may be used only through their 2.54 mm through-hole headers or wired power terminals.
+
+The motor-driver block is currently unresolved under these construction constraints. The formerly suggested bare DRV8876/DRV8251A parts are surface mount and are not permitted. The diagram remains an architecture and must not be treated as a build-ready wiring plan until a carrier module meeting the 2.5 A current-limit, continuous-current, thermal, bus-voltage, and 3.3 V interface requirements is selected.
 
 ## Top-Level Circuit
 
@@ -36,10 +38,10 @@ flowchart LR
     ESP <-->|SDA/SCL| IOX1
     ESP <-->|SDA/SCL| IOX2
 
-    BUSA --> FCH1["FCH1 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV1["U1 protected H-bridge channel 1<br/>DRV8876/DRV8251A class"] --> TRK1["JTRK1 track 1"]
-    BUSA --> FCH2["FCH2 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV2["U2 protected H-bridge channel 2<br/>DRV8876/DRV8251A class"] --> TRK2["JTRK2 track 2"]
-    BUSB --> FCH3["FCH3 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV3["U3 protected H-bridge channel 3<br/>DRV8876/DRV8251A class"] --> TRK3["JTRK3 track 3"]
-    BUSB --> FCH4["FCH4 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV4["U4 protected H-bridge channel 4<br/>DRV8876/DRV8251A class"] --> TRK4["JTRK4 track 4"]
+    BUSA --> FCH1["FCH1 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV1["U1 protected H-bridge carrier channel 1<br/>exact 2.54 mm-header module TBD"] --> TRK1["JTRK1 track 1"]
+    BUSA --> FCH2["FCH2 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV2["U2 protected H-bridge carrier channel 2<br/>exact module TBD"] --> TRK2["JTRK2 track 2"]
+    BUSB --> FCH3["FCH3 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV3["U3 protected H-bridge carrier channel 3<br/>exact module TBD"] --> TRK3["JTRK3 track 3"]
+    BUSB --> FCH4["FCH4 channel fuse/PPTC<br/>2.5 A max channel limit"] --> DRV4["U4 protected H-bridge carrier channel 4<br/>exact module TBD"] --> TRK4["JTRK4 track 4"]
 
     ESP -->|IN1/IN2 PWM| DRV1
     ESP -->|IN1/IN2 PWM| DRV2
@@ -165,7 +167,7 @@ VM to GND: 470-1000 uF electrolytic, 50 V
 VM to GND: 100 nF ceramic, close to pins
 ```
 
-For the standard build, `DRV8876` or `DRV8251A` class protected H-bridge drivers are used at no more than `2.5 A` per channel. The design supports one old/unknown locomotive per channel by default, or up to two measured low-current modern locomotives on a channel only when their combined current remains safely below the configured limit.
+For the standard build, each factory-assembled H-bridge carrier must be configured for no more than `2.5 A` per channel and thermally validated at the expected sustained current. Bare `DRV8876` and `DRV8251A` devices are excluded because their surface-mount packages and thermal pads require a designed PCB. No currently documented carrier is approved for purchase: the mechanically suitable Pololu DRV8876 carrier is only rated about 1.3 A continuous without added cooling, while the 2.6 A Pololu TB9051FTG carrier does not provide the required adjustable 2.5 A hardware limit and has a 5 V diagnostic interface that would require adaptation.
 
 ## Recommended Standard Operating Envelope
 
@@ -344,7 +346,8 @@ Before PCB commitment, test at least these physical/software edge cases:
 
 ## Notes Before Schematic Capture
 
-- The exact current-limit and current-sense values must be calculated from the chosen driver datasheet before PCB layout. For DRV8876 or DRV8251A class drivers, use the manufacturer current-limit and current-sense equations.
+- Select and validate a factory-assembled H-bridge carrier with 2.54 mm control headers before treating this diagram as buildable. Confirm sustained current, hardware current limit, fault/current-sense voltage levels, and thermal performance in the enclosure.
+- Use stripboard only for logic and low-current distribution. Use separately supported heavy-gauge wires, fuses, terminal blocks, and star points for rectifier, bulk-capacitor, driver-supply, and track-current paths.
 - TVS part number must be selected after measuring the actual no-load VM bus from the chosen transformer.
 - If using an internal mains transformer, separate mains and SELV wiring physically and mechanically. Do not route mains on the controller PCB.
 - Do not prototype the track-power path on solderless breadboard.

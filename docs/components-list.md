@@ -4,6 +4,31 @@ This bill of materials is for the centre-biased physical controller design: four
 
 UK supplier suggestions prioritise established distributors with traceable parts: RS UK, Farnell UK, Mouser UK, DigiKey UK, Rapid Electronics, CPC/Farnell, and The Pi Hut. Equivalent parts are acceptable only when their datasheets meet or exceed the listed ratings.
 
+## Veroboard And Package Standard
+
+This build uses 0.1 inch (2.54 mm) pitch stripboard/veroboard rather than an etched PCB. No loose surface-mount component is to be hand-soldered in this assembly.
+
+The ESP32, precision ADC, efficient buck regulator, and a suitably protected 2.5 A-class motor driver are not realistically available as bare, modern, 2.54 mm through-hole ICs. For those functions only, use a factory-assembled carrier/development module whose user connections are through-hole 2.54 mm headers or separate wired power terminals. The SMD devices already fitted by the module manufacturer are not soldered to the veroboard by the builder. If “no SMD anywhere, including inside purchased modules” is mandatory, this architecture is not buildable as documented and needs a different controller and power-stage design.
+
+Procurement rules:
+
+- Bare ICs must be PDIP/SPDIP or another package whose leads actually fit the 2.54 mm hole grid; do not order SOIC, SSOP, TSSOP, HTSSOP, VSSOP, QFN, DFN, SOT, PowerSO, or similar variants.
+- Resistors must be axial leaded; small capacitors must be radial leaded with 2.5 mm or 5.0 mm pitch; electrolytics must be radial leaded with pitch confirmed from the exact datasheet.
+- Modules must expose 0.1 inch (2.54 mm) through-hole headers. Do not assume a module is stripboard-compatible merely because the IC name is correct.
+- High-current paths must not use veroboard copper strips or ordinary 0.1 inch headers. Use short 1.0-1.5 mm2 wires, terminal blocks, fuse holders, and star points mechanically supported off-board.
+- Multiwatt and staggered-lead packages are through-hole but are not automatically compatible with a 2.54 mm grid. Mount such power parts off-board and wire them, or reject them.
+
+### Package Audit Of Named Electronic Parts
+
+| Function | Previously suggested item | Audit result | Veroboard selection |
+| --- | --- | --- | --- |
+| MCU | ESP32-DevKitC / ESP32-WROOM DevKit | Module is acceptable; the ESP32 itself is SMD. Board width and row spacing vary. | Buy a complete DevKit with two rows of fitted or fit-able 2.54 mm headers. Mount in two female header strips on a stripboard area with the copper tracks cut between the rows, or use a short 2.54 mm header breakout harness. |
+| External ADC | Bare ADS1015/ADS1115 | Reject bare IC: current packages are surface mount. | Adafruit ADS1115 breakout, product 1085, or an equivalent genuine module with a single 0.1 inch through-hole header row. |
+| GPIO expander | Unqualified MCP23017 | Package suffix is essential; several SMD versions exist. | Microchip `MCP23017-E/SP`, 28-lead SPDIP, 2.54 mm pitch. Do not substitute `/SO`, `/SS`, or `/ML`. |
+| Motor driver | Bare TI DRV8876/DRV8251A | Reject: HTSSOP/VQFN/WQFN packages and thermal-pad PCB layout are incompatible with veroboard. | No bare drop-in through-hole equivalent has been validated. A factory-assembled, 2.54 mm-header carrier must be selected and bench-qualified; see the track-output section. |
+| 5 V regulator | Unqualified buck IC/module | A bare modern buck IC is normally SMD and its layout is unsuitable for stripboard. | Use a complete regulator module with 2.54 mm through-holes or wired terminals, rated for at least 30 V input and 1 A output. Record the exact module before purchase. |
+| Potentiometer | Bourns `PTV09A-4225F-B103` | Through-hole pins, but it is a PCB-mount control and its pin/lug geometry is not a simple 2.54 mm inline footprint. | Prefer panel-mounted, solder-lug 10 kOhm linear centre-detent potentiometers wired to the board. Retain the Bourns part only if mounted mechanically at the panel/board edge after its footprint is checked full-size. |
+
 ## Design Basis
 
 - Four independent OO-gauge analogue DC track channels.
@@ -21,9 +46,9 @@ UK supplier suggestions prioritise established distributors with traceable parts
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | MCU1 | ESP32 WROOM development board | ESP32-DevKitC or ESP32-WROOM DevKit v1 with exposed GPIO32-GPIO35 | RS UK, The Pi Hut, Pimoroni, Mouser UK, DigiKey UK | Use 3.3 V GPIO only. Do not use ESP32 ADC2 for live throttle controls while Wi-Fi is active. |
-| 1 | ADC1 | External I2C ADC module or IC | ADS1015 or ADS1115, 4-channel, 3.3 V compatible | The Pi Hut, Pimoroni, Mouser UK, DigiKey UK, RS UK | Reads four motor-current feedback signals. ADS1015 is faster; ADS1115 is higher resolution. |
-| 2 | IOX1-IOX2 | I2C GPIO expanders | MCP23017, 16-bit, 3.3 V compatible, configured with different I2C addresses | RS UK, Farnell UK, Mouser UK, DigiKey UK, The Pi Hut | Handles LEDs, debounced switches/buttons, channel nSLEEP controls, and nFAULT inputs without using ESP32 boot-strapping pins. |
-| 1 | PCB1 | Prototype PCB or custom PCB | 2 oz copper preferred for power areas, or separate control PCB plus bus wiring | JLCPCB, PCBWay, Aisler, local UK PCB services | Keep track-power routes short, wide, and mechanically secure. Breadboard only the logic, never the track-power path. |
+| 1 | ADC1 | Factory-assembled external I2C ADC module | Adafruit ADS1115 breakout product 1085, or equivalent ADS1015/ADS1115 module with 2.54 mm through-hole header holes | The Pi Hut, Pimoroni, Mouser UK, DigiKey UK, RS UK | Do not buy the bare ADS IC. Reads four motor-current feedback signals. Confirm the exact module pin order before wiring. |
+| 2 | IOX1-IOX2 | I2C GPIO expanders, through-hole | Microchip `MCP23017-E/SP`, 28-lead SPDIP, 3.3 V compatible, configured with different I2C addresses | RS UK, Farnell UK, Mouser UK, DigiKey UK | The `/SP` suffix is mandatory for the through-hole part. Fit each IC in a quality 28-pin, datasheet-matched DIP socket. |
+| 1 | BOARD1 | 0.1 inch stripboard/veroboard | 2.54 mm hole pitch, sized for logic only; use separate supported wiring and terminals for power paths | Rapid Electronics, CPC/Farnell, RS UK | Do not carry transformer, rectifier, motor, or track current in the thin copper strips. Cut tracks beneath DIP/module row separations as required and continuity-test every cut. |
 | 1 | ENC1 | Enclosure | Vented ABS or polycarbonate enclosure with space for transformer, heatsinks, wiring, and strain relief | RS UK, Farnell UK, CPC/Farnell | If mains transformer is inside, use proper cord grip, fuse holder, earth/insulation practice, and competent-person assembly. |
 
 ## Large Component Pinout Connection Reference
@@ -130,9 +155,9 @@ Set IOX2 address pins for `0x21`: `A0` to `+3V3`, and `A1`/`A2` to `GND_LOGIC`.
 | `GPB3` | `BUZZER_EN` or no-connect | Output | Optional buzzer or spare output. |
 | `GPB4`-`GPB7` | Spare test pads or no-connect | Output/spare | Reserve for later indicators or service functions. |
 
-### DRV8876 / DRV8251A Class H-Bridge, Repeated Per Channel
+### Header-Mounted H-Bridge Carrier, Repeated Per Channel
 
-The exact package pin numbers differ between candidate drivers. Use the selected manufacturer's recommended application circuit and map these functional pins to the project nets.
+The bare DRV8876 and DRV8251A are excluded because they are surface-mount packages requiring PCB thermal copper. The exact carrier has not yet been frozen. Use this functional mapping only after a carrier passes the package, current-limit, thermal, and logic-level checks below.
 
 | Driver pin/function | Connects to | Direction | Notes |
 | --- | --- | --- | --- |
@@ -148,7 +173,7 @@ The exact package pin numbers differ between candidate drivers. Use the selected
 | `ILIM` / current-limit input | `RILIMx` / trim network per datasheet | Input | Calculate for the selected 2.5 A maximum channel limit; verify with dummy load. |
 | `OUT1` | `TRK_CHx_A` / `JTRKx` pin 1 | Power output | Track rail A. |
 | `OUT2` | `TRK_CHx_B` / `JTRKx` pin 2 | Power output | Track rail B. |
-| Thermal pad, if present | PCB copper tied per datasheet | Thermal/electrical | Follow package layout guidance for heat dissipation and grounding. |
+| Carrier thermal area/heatsink provision | Free air or mechanically supported heatsink as specified | Thermal | Do not press a heatsink against adjacent stripboard wiring. Validate at sustained load inside the final enclosure. |
 
 ## Low-Voltage Power Input
 
@@ -178,7 +203,7 @@ Preferred educational build: use a certified enclosed low-voltage transformer as
 
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 4 | U1-U4 | Protected H-bridge motor driver | TI DRV8876 or DRV8251A class protected H-bridge, configured for up to 2.5 A/channel and thermally validated. | Mouser UK, DigiKey UK, Farnell UK, RS UK where stocked | Suitable for one old/unknown locomotive per channel, or two measured low-current modern locomotives only when combined current remains safely below the configured limit. |
+| 4 | U1-U4 | Protected H-bridge carrier module | **Selection not yet released for purchase.** Must accept the measured 16-21 V bus, sustain the required continuous current, provide hardware current limiting at or below 2.5 A, expose current/fault signals compatible with 3.3 V logic, and connect through 2.54 mm headers plus proper power terminals. | Specialist robotics supplier plus an authorised semiconductor distributor for traceability | Bare TI DRV8876 and DRV8251A are prohibited. Pololu item 4036 is mechanically compatible through 0.1 inch headers but is only rated about 1.3 A continuous without extra cooling, so it does not meet the present 2.5 A channel envelope. Pololu item 2997 can sustain about 2.6 A and uses 0.1 inch control headers, but its typical current-chop threshold is about 6.5 A and its DIAG signal is pulled to 5 V, so it is not a drop-in match for the present current-limit/fault circuit. Do not purchase either as the final driver until the electrical design is revised and validated. |
 | 4 | FCH1-FCH4 | Per-channel output fuse/PPTC or blade fuse | Selected around the 2.5 A channel limit and below wiring, connector, transformer, and driver limits. | Littelfuse parts via RS UK, Farnell UK, Mouser UK, DigiKey UK | Mandatory per channel. Do not rely on shared transformer/input protection to clear derailments or a stalled locomotive pair. |
 | 4 | JTRK1-JTRK4 | Track output terminal block | 5 A minimum, 50 V minimum, touch-safe, with strain relief. | RS UK, Farnell UK, CPC/Farnell | One pair per track/channel. Track outputs need real terminals, not breadboard, Dupont, or light PCB headers. |
 | 4 | Rvref trim / current-limit config | Current-limit setting network | Fixed resistor, multi-turn trimmer, DIP setting, or module configuration calculated from the chosen driver/module datasheet | RS UK, Farnell UK, Mouser UK | Set hardware current regulation. Do not rely on firmware for primary current limiting. |
@@ -192,7 +217,7 @@ Preferred educational build: use a certified enclosed low-voltage transformer as
 
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 4 | RV1-RV4 | Centre-detent throttle potentiometer | 10 kOhm linear, 1-turn, centre detent, panel or PCB mount | Farnell UK Bourns PTV09A-4225F-B103, RS UK Bourns/RS PRO centre-detent pots, Mouser UK Bourns centre-detent range, Rapid Online Alps 10k detent pot | Wire as voltage dividers from 3.3 V to GND, wiper into ADC1. Centre detent becomes stop. Firmware should ignore small ADC noise and only let the pot retake authority after deliberate movement beyond the takeover threshold. |
+| 4 | RV1-RV4 | Centre-detent throttle potentiometer | 10 kOhm linear, 1-turn, centre detent, panel mount with solder lugs preferred | Farnell UK, RS UK, Mouser UK, Rapid Electronics | Wire panel lugs to the veroboard; do not depend on the pot pins matching the 2.54 mm grid. Bourns `PTV09A-4225F-B103` is leaded but its mechanical footprint must be checked and it is not the default “standard-grid” choice. |
 | 4 | Rpot1-Rpot4 | Wiper protection resistor | 1 kOhm, 1 percent | RS UK, Farnell UK, Mouser UK | Series resistor between wiper and ESP32 ADC pin. |
 | 4 | Cpot1-Cpot4 | ADC input filter capacitor | 100 nF, X7R, 16 V or higher | RS UK, Farnell UK, Mouser UK | From ESP32 ADC pin to GND for low-pass filtering of wiper noise. |
 | 4 | KNOB1-KNOB4 | Knobs | 6 mm D-shaft or matching shaft knob with centre marking | RS UK, Farnell UK, Rapid Electronics, CPC/Farnell | Use clear tactile/visual centre line. |
@@ -217,7 +242,7 @@ Preferred educational build: use a certified enclosed low-voltage transformer as
 
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 1 | REG5V | Buck regulator | 5 V, 1 A or higher, input at least 30 V, preferably 36 V or higher | Pololu via Pimoroni/The Pi Hut, RS UK, Farnell UK, Mouser UK | Preferred for ESP32 efficiency. Feed ESP32 5 V/VIN according to board documentation. |
+| 1 | REG5V | Factory-assembled buck regulator module | 5 V, 1 A or higher, input at least 30 V (36 V preferred), with 2.54 mm through-hole connection pads or wired terminals | Pololu via Pimoroni/The Pi Hut, RS UK, Farnell UK, Mouser UK | Do not buy a bare SMD buck IC. The exact module part number remains open and must be checked for pin pitch, maximum input voltage, thermal derating, and absence of backfeed before purchase. |
 | as required | Creg | Buck regulator capacitors | Values per selected buck regulator datasheet | RS UK, Farnell UK, Mouser UK | Use manufacturer layout guidance and keep switching-current loops short. |
 | as required | HSreg | Regulator heatsink or thermal pad | Only if required by the selected regulator module or IC | RS UK, Farnell UK, CPC/Farnell | Validate regulator temperature at worst-case logic load. |
 
@@ -236,7 +261,7 @@ LM317 and LM337 regulators are not required for the standard centre-biased digit
 ## Suggested Supplier Strategy
 
 - Use Farnell UK or RS UK for transformer, enclosure, terminals, fuses, bridge rectifier, wiring, and safety-related mechanical parts.
-- Use Mouser UK or DigiKey UK for TI motor-driver ICs, precision passives, TVS diodes, and current-sense parts when UK catalogue stock is thin.
+- Use Mouser UK or DigiKey UK for the `MCP23017-E/SP`, leaded precision passives, axial TVS diodes, and other exact through-hole parts when UK catalogue stock is thin.
 - Use The Pi Hut, Pimoroni, or RS UK for ESP32 development boards and small prototyping modules.
 - Use Rapid Electronics or CPC/Farnell for knobs, panel LEDs, switches, stripboard/prototyping supplies, and educational spares.
 
@@ -244,10 +269,13 @@ LM317 and LM337 regulators are not required for the standard centre-biased digit
 
 - Espressif ESP32-DevKitC documentation: https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html
 - Texas Instruments DRV8876 datasheet: https://www.ti.com/lit/ds/symlink/drv8876.pdf
-- Texas Instruments DRV8251A product page/datasheet: https://www.ti.com/product/DRV8251A
+- Texas Instruments DRV8251A product page/datasheet (surface-mount audit reference only): https://www.ti.com/product/DRV8251A
 - Texas Instruments ADS1015 datasheet: https://www.ti.com/lit/ds/symlink/ads1015.pdf
 - Texas Instruments ADS1115 datasheet: https://www.ti.com/lit/ds/symlink/ads1115.pdf
 - Microchip MCP23017 product page/datasheet: https://www.microchip.com/en-us/product/mcp23017
+- Adafruit ADS1115 breakout product 1085: https://www.adafruit.com/product/1085
+- Pololu DRV8876 carrier item 4036 (mechanical fit but inadequate continuous-current margin): https://www.pololu.com/product/4036
+- Pololu TB9051FTG carrier item 2997 (candidate requiring circuit redesign, not approved for purchase): https://www.pololu.com/product/2997
 - RS UK MCP23017 example: https://uk.rs-online.com/web/p/io-expanders/0403806
 - Farnell UK toroidal transformers: https://uk.farnell.com/c/transformers/toroidal-power-transformers
 - Farnell UK Multicomp Pro MCTA120/12 120 VA, 2 x 12 V example: https://uk.farnell.com/multicomp-pro/mcta120-12/transformer-toroidal-2-x-12v-120va/dp/9530517
