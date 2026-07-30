@@ -1,5 +1,6 @@
 <h1>Four-Channel Centre-Biased Circuit Diagram</h1>
-<p>This diagram shows the intended electrical architecture for four centre-biased variable-resistor throttles. It is suitable for schematic capture in KiCad after bench calculations are complete.</p>
+<p>This diagram shows the intended electrical architecture for four centre-biased variable-resistor throttles. The physical assembly target is 0.1 inch (2.54 mm) stripboard/veroboard for logic, with separately supported heavy wiring and terminals for track power. No loose surface-mount component is to be hand-soldered. Factory-assembled ESP32, ADC, regulator, and motor-driver modules may be used only through their 2.54 mm through-hole headers or wired power terminals.</p>
+<p>Bare motor-driver ICs are not permitted. The preferred standard prototype is four Pololu DRV8874 carriers, item <code>4035</code>, connected through 0.1 inch control headers and separately supported power wiring. Each carrier is rated about 2.1 A continuous without added cooling and provides adjustable active current regulation, current feedback, and fault output. Configure 2.5 A only as a short-duration stall/fault ceiling and retain the initial 1.5 A operational firmware threshold. M5Stack <code>A092</code> remains a valid reduced-current alternative at 1.5 A output/2 A peak.</p>
 <h2>Top-Level Circuit</h2>
 <pre><code class="language-mermaid">flowchart LR
     ACIN[&quot;Certified 120 VA toroidal transformer&lt;br/&gt;2 x isolated 12 V secondaries&quot;]
@@ -32,10 +33,10 @@
     ESP &lt;--&gt;|SDA/SCL| IOX1
     ESP &lt;--&gt;|SDA/SCL| IOX2
 
-    BUSA --&gt; FCH1[&quot;FCH1 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV1[&quot;U1 protected H-bridge channel 1&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK1[&quot;JTRK1 track 1&quot;]
-    BUSA --&gt; FCH2[&quot;FCH2 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV2[&quot;U2 protected H-bridge channel 2&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK2[&quot;JTRK2 track 2&quot;]
-    BUSB --&gt; FCH3[&quot;FCH3 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV3[&quot;U3 protected H-bridge channel 3&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK3[&quot;JTRK3 track 3&quot;]
-    BUSB --&gt; FCH4[&quot;FCH4 channel fuse/PPTC&lt;br/&gt;2.5 A max channel limit&quot;] --&gt; DRV4[&quot;U4 protected H-bridge channel 4&lt;br/&gt;DRV8876/DRV8251A class&quot;] --&gt; TRK4[&quot;JTRK4 track 4&quot;]
+    BUSA --&gt; FCH1[&quot;FCH1 channel fuse/PPTC&lt;br/&gt;matched to 2.5 A fault ceiling&quot;] --&gt; DRV1[&quot;U1 Pololu 4035 DRV8874 carrier&lt;br/&gt;2.1 A continuous; 2.5 A limit&quot;] --&gt; TRK1[&quot;JTRK1 track 1&quot;]
+    BUSA --&gt; FCH2[&quot;FCH2 channel fuse/PPTC&lt;br/&gt;matched to 2.5 A fault ceiling&quot;] --&gt; DRV2[&quot;U2 Pololu 4035 DRV8874 carrier&quot;] --&gt; TRK2[&quot;JTRK2 track 2&quot;]
+    BUSB --&gt; FCH3[&quot;FCH3 channel fuse/PPTC&lt;br/&gt;matched to 2.5 A fault ceiling&quot;] --&gt; DRV3[&quot;U3 Pololu 4035 DRV8874 carrier&quot;] --&gt; TRK3[&quot;JTRK3 track 3&quot;]
+    BUSB --&gt; FCH4[&quot;FCH4 channel fuse/PPTC&lt;br/&gt;matched to 2.5 A fault ceiling&quot;] --&gt; DRV4[&quot;U4 Pololu 4035 DRV8874 carrier&quot;] --&gt; TRK4[&quot;JTRK4 track 4&quot;]
 
     ESP --&gt;|IN1/IN2 PWM| DRV1
     ESP --&gt;|IN1/IN2 PWM| DRV2
@@ -167,7 +168,7 @@ Local at H-bridge:
 VM to GND: 470-1000 uF electrolytic, 50 V
 VM to GND: 100 nF ceramic, close to pins
 </code></pre>
-<p>For the standard build, <code>DRV8876</code> or <code>DRV8251A</code> class protected H-bridge drivers are used at no more than <code>2.5 A</code> per channel. The design supports one old/unknown locomotive per channel by default, or up to two measured low-current modern locomotives on a channel only when their combined current remains safely below the configured limit.</p>
+<p>Bare motor-driver ICs are excluded because their surface-mount packages and thermal pads require a designed PCB. The selected Pololu <code>4035</code> DRV8874 carrier is acceptable for veroboard assembly as a complete mounted module. Its approximately 2.1 A uncooled continuous carrier capability is distinct from the configured 2.5 A active current limit. The latter is a short-duration stall/fault ceiling, not a continuous rating. Use M5Stack <code>A092</code> only for a reduced 1.5 A build. Alternatives and their limitations are ranked in the component list.</p>
 <h2>Recommended Standard Operating Envelope</h2>
 <p>The standard educational build should be designed around:</p>
 <pre><code class="language-text">4 independent channels
@@ -413,7 +414,8 @@ if nFAULT active or current exceeds threshold:
 </ul>
 <h2>Notes Before Schematic Capture</h2>
 <ul>
-<li>The exact current-limit and current-sense values must be calculated from the chosen driver datasheet before PCB layout. For DRV8876 or DRV8251A class drivers, use the manufacturer current-limit and current-sense equations.</li>
+<li>Validate the selected Pololu <code>4035</code> carriers before treating this diagram as build-ready: set and measure the 2.5 A active current ceiling, confirm current-sense and fault voltage levels, and test sustained current and temperature in the final enclosure.</li>
+<li>Use stripboard only for logic and low-current distribution. Use separately supported heavy-gauge wires, fuses, terminal blocks, and star points for rectifier, bulk-capacitor, driver-supply, and track-current paths.</li>
 <li>TVS part number must be selected after measuring the actual no-load VM bus from the chosen transformer.</li>
 <li>If using an internal mains transformer, separate mains and SELV wiring physically and mechanically. Do not route mains on the controller PCB.</li>
 <li>Do not prototype the track-power path on solderless breadboard.</li>

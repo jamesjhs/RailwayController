@@ -25,9 +25,31 @@ Procurement rules:
 | MCU | ESP32-DevKitC / ESP32-WROOM DevKit | Module is acceptable; the ESP32 itself is SMD. Board width and row spacing vary. | Buy a complete DevKit with two rows of fitted or fit-able 2.54 mm headers. Mount in two female header strips on a stripboard area with the copper tracks cut between the rows, or use a short 2.54 mm header breakout harness. |
 | External ADC | Bare ADS1015/ADS1115 | Reject bare IC: current packages are surface mount. | Adafruit ADS1115 breakout, product 1085, or an equivalent genuine module with a single 0.1 inch through-hole header row. |
 | GPIO expander | Unqualified MCP23017 | Package suffix is essential; several SMD versions exist. | Microchip `MCP23017-E/SP`, 28-lead SPDIP, 2.54 mm pitch. Do not substitute `/SO`, `/SS`, or `/ML`. |
-| Motor driver | Bare TI DRV8876/DRV8251A | Reject: HTSSOP/VQFN/WQFN packages and thermal-pad PCB layout are incompatible with veroboard. | No bare drop-in through-hole equivalent has been validated. A factory-assembled, 2.54 mm-header carrier must be selected and bench-qualified; see the track-output section. |
+| Motor driver | Bare TI DRV8876/DRV8251A | Reject the bare ICs: HTSSOP/VQFN/WQFN packages and thermal-pad PCB layout are incompatible with veroboard. | M5Stack ATOMIC H-Bridge Driver Base, SKU `A092`, is a valid mounted/veroboard construction option: connect it by flying leads or its 0.1 inch pitch through-hole interface. Its published 1.5 A output/2 A peak rating means it is suitable only if the channel envelope is reduced accordingly; see the track-output section. |
 | 5 V regulator | Unqualified buck IC/module | A bare modern buck IC is normally SMD and its layout is unsuitable for stripboard. | Use a complete regulator module with 2.54 mm through-holes or wired terminals, rated for at least 30 V input and 1 A output. Record the exact module before purchase. |
 | Potentiometer | Bourns `PTV09A-4225F-B103` | Through-hole pins, but it is a PCB-mount control and its pin/lug geometry is not a simple 2.54 mm inline footprint. | Prefer panel-mounted, solder-lug 10 kOhm linear centre-detent potentiometers wired to the board. Retain the Bourns part only if mounted mechanically at the panel/board edge after its footprint is checked full-size. |
+
+### Pre-Mounted Motor-Driver Assessment
+
+The figures below are carrier-board capabilities, not the headline maximum of the IC. “Continuous” means the module manufacturer's demonstrated or published carrier result under its stated test conditions; enclosure temperature, airflow, PWM frequency, wiring, and heatsinking can reduce it.
+
+| Rank/use | Carrier | Voltage and carrier current | Required interfaces | Veroboard/flying-lead assessment | Decision |
+| --- | --- | --- | --- | --- | --- |
+| **Preferred standard driver** | Pololu DRV8874 Single Brushed DC Motor Driver Carrier, item `4035` | 4.5-37 V; about 2.1 A continuous without added cooling; adjustable active limiting; 4.4 A default limit with 5 V on SLEEP | 1.8-5.5 V logic, current sense about 1.13 V/A, open-drain fault, sleep/enable | Supplied with breakaway 0.1 inch headers; logic may plug into sockets. Solder motor supply/output wires directly or use appropriately rated separate terminals rather than carrying motor current through veroboard strips. | **Best functional match.** Configure VREF/current regulation for a 2.5 A short-duration ceiling and retain the 1.5 A initial firmware limit. Treat 2.1 A as the uncooled carrier's continuous ceiling, subject to enclosure thermal testing. |
+| **Lower-current/easy UK purchase** | M5Stack ATOMIC H-Bridge Driver Base (DRV8876), SKU `A092` | 9-24 V; 1.5 A output, 2 A peak | 3.3 V logic; current regulation/sense and fault functions are present | Factory-mounted unit available from The Pi Hut; connect by flying leads or its 0.1 inch pitch interface. | Good for a deliberately reduced 1.5 A channel build. **Not suitable for the 2.5 A maximum envelope.** |
+| **Exact continuous-current alternative** | Pololu MC33926 Motor Driver Carrier, item `1212` | 5-28 V; 2.5 A specified continuous, nearly 3 A under favourable open-air conditions; 5 A peak | 3-5 V logic, current feedback about 0.525 V/A, open-drain status flag | Includes 0.1 inch header and 3.5 mm power/motor terminals. Mechanically very suitable. | Strong thermal/current alternative, but its internal protection acts around 5 A and it has no user-adjustable 2.5 A active current regulator. Use only with a separately validated hardware current limiter/e-fuse if the 2.5 A electronic ceiling is mandatory. |
+| Higher-margin custom option | Pololu MPQ6612A carrier, item `5286` with fitted connectors (`5285` bare connector version) | 4-40 V; about 4 A continuous; 7.5 A default regulation threshold | 1.5-5 V logic, 0.2 V/A current sense, open-drain fault, sleep | Fitted version has 0.1 inch control header and 3.5 mm power/motor terminal block. | Electrically robust but unsafe as a drop-in at its 7.5 A default limit. Reducing the limit requires replacing the fitted SMD ISET resistor or ordering a manufacturer-customised value. Use only as a documented customised module. |
+| Sustained-current fallback | Pololu TB9051FTG Single Brushed DC Motor Driver Carrier, item `2997` | 4.5-28 V; about 2.6 A continuous; typical fixed chopping threshold about 6.5 A | 5 V VCC, 3.3 V-compatible control inputs, 0.5 V/A monitor; DIAG pulled up to 5 V | 0.1 inch control header and 3.5 mm power terminals; flying-lead friendly. | Mechanically good, but requires 5-to-3.3 V DIAG level adaptation and does not enforce the required 2.5 A ceiling. Not preferred. |
+| Compact alternatives | Pololu DRV8256E/P items `4038`/`4039`, or DRV8876 item `4036` | Up to 48 V/37 V; about 1.9 A or 1.3 A continuous respectively | Adjustable regulation and fault; DRV8256 lacks analogue current feedback on these carriers | 0.1 inch headers; easy to socket. | Valid only where their lower continuous rating and telemetry differences are accepted. DRV8876 item 4036 is not an upgrade over A092 for this design. |
+| Rejected legacy/general modules | L298N/L298P boards, generic BTS7960 boards, DFRobot 2x7 A board, Cytron 3 A shield | Ratings and interfaces vary; L298 has substantial bipolar voltage loss; many high-current boards have protection thresholds far above 2.5 A | Often no calibrated current feedback or adjustable 2.5 A regulation | Usually accept flying leads/headers | Reject for the standard build: inefficient, oversized, inadequately documented, missing the required hardware limit/telemetry, or unnecessarily dual-channel. |
+
+Selection outcome:
+
+- Use four Pololu `4035` DRV8874 carriers for the standard prototype, subject to availability and bench validation.
+- Set each carrier's active current regulation to `2.5 A` using the carrier manufacturer's VREF/current-limit method; measure the setting before connecting a locomotive.
+- Keep the initial operational firmware threshold at `1.5 A`. A 2.5 A limit is a stall/fault ceiling, not the intended continuous operating current.
+- Fit each carrier in replaceable 2.54 mm female headers for logic/control only. Take `VIN`, `GND`, `OUT1`, and `OUT2` through short, suitably rated wires or terminals with mechanical strain relief.
+- If testing proves that more than about 2.1 A must be sustained, do not “solve” it by raising the DRV8874 limit. Move to MC33926 plus an independent 2.5 A hardware limiter, or a manufacturer-customised MPQ6612A carrier, and repeat the protection/thermal validation.
 
 ## Design Basis
 
@@ -157,7 +179,7 @@ Set IOX2 address pins for `0x21`: `A0` to `+3V3`, and `A1`/`A2` to `GND_LOGIC`.
 
 ### Header-Mounted H-Bridge Carrier, Repeated Per Channel
 
-The bare DRV8876 and DRV8251A are excluded because they are surface-mount packages requiring PCB thermal copper. The exact carrier has not yet been frozen. Use this functional mapping only after a carrier passes the package, current-limit, thermal, and logic-level checks below.
+The bare DRV8876, DRV8874, and DRV8251A ICs are excluded because they are surface-mount packages requiring PCB thermal copper. The preferred carrier is Pololu item `4035`, with the DRV8874 factory-mounted. Use this functional mapping with the carrier pinout and verify every connection against the purchased board revision.
 
 | Driver pin/function | Connects to | Direction | Notes |
 | --- | --- | --- | --- |
@@ -203,7 +225,7 @@ Preferred educational build: use a certified enclosed low-voltage transformer as
 
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
-| 4 | U1-U4 | Protected H-bridge carrier module | **Selection not yet released for purchase.** Must accept the measured 16-21 V bus, sustain the required continuous current, provide hardware current limiting at or below 2.5 A, expose current/fault signals compatible with 3.3 V logic, and connect through 2.54 mm headers plus proper power terminals. | Specialist robotics supplier plus an authorised semiconductor distributor for traceability | Bare TI DRV8876 and DRV8251A are prohibited. Pololu item 4036 is mechanically compatible through 0.1 inch headers but is only rated about 1.3 A continuous without extra cooling, so it does not meet the present 2.5 A channel envelope. Pololu item 2997 can sustain about 2.6 A and uses 0.1 inch control headers, but its typical current-chop threshold is about 6.5 A and its DIAG signal is pulled to 5 V, so it is not a drop-in match for the present current-limit/fault circuit. Do not purchase either as the final driver until the electrical design is revised and validated. |
+| 4 | U1-U4 | Protected H-bridge carrier module | Pololu DRV8874 Single Brushed DC Motor Driver Carrier, item `4035`; 4.5-37 V, about 2.1 A carrier continuous without added cooling, adjustable active current regulation, current feedback and fault output | Pololu and authorised Pololu distributors | **Preferred standard prototype selection.** Install via 0.1 inch headers for control and separately supported power wires/terminals. Set regulation to a 2.5 A short-duration ceiling and retain the 1.5 A initial firmware threshold. Thermally validate inside the enclosure; do not describe 2.5 A as continuous capability. M5Stack `A092` remains the preferred reduced-current alternative. |
 | 4 | FCH1-FCH4 | Per-channel output fuse/PPTC or blade fuse | Selected around the 2.5 A channel limit and below wiring, connector, transformer, and driver limits. | Littelfuse parts via RS UK, Farnell UK, Mouser UK, DigiKey UK | Mandatory per channel. Do not rely on shared transformer/input protection to clear derailments or a stalled locomotive pair. |
 | 4 | JTRK1-JTRK4 | Track output terminal block | 5 A minimum, 50 V minimum, touch-safe, with strain relief. | RS UK, Farnell UK, CPC/Farnell | One pair per track/channel. Track outputs need real terminals, not breadboard, Dupont, or light PCB headers. |
 | 4 | Rvref trim / current-limit config | Current-limit setting network | Fixed resistor, multi-turn trimmer, DIP setting, or module configuration calculated from the chosen driver/module datasheet | RS UK, Farnell UK, Mouser UK | Set hardware current regulation. Do not rely on firmware for primary current limiting. |
@@ -274,8 +296,14 @@ LM317 and LM337 regulators are not required for the standard centre-biased digit
 - Texas Instruments ADS1115 datasheet: https://www.ti.com/lit/ds/symlink/ads1115.pdf
 - Microchip MCP23017 product page/datasheet: https://www.microchip.com/en-us/product/mcp23017
 - Adafruit ADS1115 breakout product 1085: https://www.adafruit.com/product/1085
+- The Pi Hut M5Stack ATOMIC H-Bridge Driver Base, SKU A092: https://thepihut.com/products/atomic-h-bridge-driver-base-drv8876
+- M5Stack ATOMIC H-Driver Base documentation, SKU A092: https://docs.m5stack.com/en/atom/atom_hdriver
+- Pololu DRV8874 carrier item 4035: https://www.pololu.com/product/4035
+- Pololu MC33926 carrier item 1212: https://www.pololu.com/product/1212
+- Pololu MPQ6612A carrier with fitted connectors, item 5286: https://www.pololu.com/product/5286
+- Pololu TB9051FTG carrier item 2997: https://www.pololu.com/product/2997
+- Pololu DRV8256E/P carrier item 4038/4039: https://www.pololu.com/product/4038
 - Pololu DRV8876 carrier item 4036 (mechanical fit but inadequate continuous-current margin): https://www.pololu.com/product/4036
-- Pololu TB9051FTG carrier item 2997 (candidate requiring circuit redesign, not approved for purchase): https://www.pololu.com/product/2997
 - RS UK MCP23017 example: https://uk.rs-online.com/web/p/io-expanders/0403806
 - Farnell UK toroidal transformers: https://uk.farnell.com/c/transformers/toroidal-power-transformers
 - Farnell UK Multicomp Pro MCTA120/12 120 VA, 2 x 12 V example: https://uk.farnell.com/multicomp-pro/mcta120-12/transformer-toroidal-2-x-12v-120va/dp/9530517
