@@ -649,3 +649,4 @@ Current status as of 2026-07-29: the project is in **Phase 1: Research And Archi
 ## Licence
 
 This repository is licensed under the GNU General Public License v3.0. See [LICENSE](LICENSE).
+Copyright Dr James Rowson, 2026
