@@ -66,6 +66,600 @@
 <td>If mains transformer is inside, use proper cord grip, fuse holder, earth/insulation practice, and competent-person assembly.</td>
 </tr>
 </tbody></table>
+<h2>Large Component Pinout Connection Reference</h2>
+<p>These mappings are the intended logical connections for schematic capture and harness planning. Confirm the exact silkscreen, module orientation, and package pin numbers against the purchased board or IC datasheet before wiring, because DevKit clones and breakout boards vary.</p>
+<h3>ESP32 WROOM DevKit v1 / ESP32-DevKitC</h3>
+<table>
+<thead>
+<tr>
+<th>Board pin / GPIO</th>
+<th>Connects to</th>
+<th>Direction</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VIN</code> or <code>5V</code></td>
+<td><code>+5V_LOGIC</code> from <code>REG5V</code> buck output</td>
+<td>Power input</td>
+<td>Use only if feeding the DevKit regulator. Do not also force-feed <code>3V3</code> unless the board power path is understood.</td>
+</tr>
+<tr>
+<td><code>3V3</code></td>
+<td><code>+3V3</code> logic rail</td>
+<td>Power output or regulated input</td>
+<td>Usually supplied by the DevKit regulator when <code>VIN/5V</code> is used. May feed light logic only within board limits.</td>
+</tr>
+<tr>
+<td><code>GND</code></td>
+<td><code>GND_LOGIC</code></td>
+<td>Power return</td>
+<td>Tie to logic star point; do not carry track current through DevKit ground pins.</td>
+</tr>
+<tr>
+<td><code>GPIO21</code></td>
+<td><code>I2C_SDA</code></td>
+<td>Bidirectional</td>
+<td>Shared SDA for ADS1015/ADS1115 and both MCP23017 expanders, pulled up to <code>+3V3</code>.</td>
+</tr>
+<tr>
+<td><code>GPIO22</code></td>
+<td><code>I2C_SCL</code></td>
+<td>Output</td>
+<td>Shared SCL for ADS1015/ADS1115 and both MCP23017 expanders, pulled up to <code>+3V3</code>.</td>
+</tr>
+<tr>
+<td><code>GPIO32</code></td>
+<td><code>THROTTLE_CH1_ADC</code></td>
+<td>Input</td>
+<td>ADC1 input from RV1 wiper through 1 kOhm / 100 nF filter.</td>
+</tr>
+<tr>
+<td><code>GPIO33</code></td>
+<td><code>THROTTLE_CH2_ADC</code></td>
+<td>Input</td>
+<td>ADC1 input from RV2 wiper through 1 kOhm / 100 nF filter.</td>
+</tr>
+<tr>
+<td><code>GPIO34</code></td>
+<td><code>THROTTLE_CH3_ADC</code></td>
+<td>Input</td>
+<td>ADC1 input-only pin from RV3 wiper through 1 kOhm / 100 nF filter.</td>
+</tr>
+<tr>
+<td><code>GPIO35</code></td>
+<td><code>THROTTLE_CH4_ADC</code></td>
+<td>Input</td>
+<td>ADC1 input-only pin from RV4 wiper through 1 kOhm / 100 nF filter.</td>
+</tr>
+<tr>
+<td><code>GPIO16</code></td>
+<td><code>PWM_CH1_A</code></td>
+<td>Output</td>
+<td>Channel 1 H-bridge IN1/PWM input through 100-330 Ohm series resistor.</td>
+</tr>
+<tr>
+<td><code>GPIO17</code></td>
+<td><code>PWM_CH1_B</code></td>
+<td>Output</td>
+<td>Channel 1 H-bridge IN2/DIR input through 100-330 Ohm series resistor.</td>
+</tr>
+<tr>
+<td><code>GPIO18</code></td>
+<td><code>PWM_CH2_A</code></td>
+<td>Output</td>
+<td>Channel 2 H-bridge IN1/PWM input through 100-330 Ohm series resistor.</td>
+</tr>
+<tr>
+<td><code>GPIO19</code></td>
+<td><code>PWM_CH2_B</code></td>
+<td>Output</td>
+<td>Channel 2 H-bridge IN2/DIR input through 100-330 Ohm series resistor.</td>
+</tr>
+<tr>
+<td><code>GPIO23</code></td>
+<td><code>PWM_CH3_A</code></td>
+<td>Output</td>
+<td>Channel 3 H-bridge IN1/PWM input through 100-330 Ohm series resistor.</td>
+</tr>
+<tr>
+<td><code>GPIO25</code></td>
+<td><code>PWM_CH3_B</code></td>
+<td>Output</td>
+<td>Channel 3 H-bridge IN2/DIR input through 100-330 Ohm series resistor.</td>
+</tr>
+<tr>
+<td><code>GPIO26</code></td>
+<td><code>PWM_CH4_A</code></td>
+<td>Output</td>
+<td>Channel 4 H-bridge IN1/PWM input through 100-330 Ohm series resistor.</td>
+</tr>
+<tr>
+<td><code>GPIO27</code></td>
+<td><code>PWM_CH4_B</code></td>
+<td>Output</td>
+<td>Channel 4 H-bridge IN2/DIR input through 100-330 Ohm series resistor.</td>
+</tr>
+<tr>
+<td><code>GPIO36</code></td>
+<td><code>IOX_INT_N</code>, optional</td>
+<td>Input</td>
+<td>Optional shared MCP23017 interrupt with external pull-up.</td>
+</tr>
+<tr>
+<td><code>GPIO1/TX0</code></td>
+<td><code>ESP_TX0</code> programming header, optional</td>
+<td>Output</td>
+<td>Leave available for serial diagnostics/programming.</td>
+</tr>
+<tr>
+<td><code>GPIO3/RX0</code></td>
+<td><code>ESP_RX0</code> programming header, optional</td>
+<td>Input</td>
+<td>Leave available for serial diagnostics/programming.</td>
+</tr>
+<tr>
+<td><code>GPIO0</code></td>
+<td><code>ESP_IO0_BOOT</code> programming header, optional</td>
+<td>Input</td>
+<td>Boot/program pin; do not use for track-power control.</td>
+</tr>
+<tr>
+<td><code>EN</code></td>
+<td><code>ESP_EN</code> reset/programming header, optional</td>
+<td>Input</td>
+<td>Pull/reset according to DevKit design.</td>
+</tr>
+</tbody></table>
+<h3>ADS1015 / ADS1115 I2C ADC</h3>
+<table>
+<thead>
+<tr>
+<th>ADC pin/function</th>
+<th>Connects to</th>
+<th>Direction</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VDD</code></td>
+<td><code>+3V3</code></td>
+<td>Power input</td>
+<td>Keep ADC input voltages inside the selected ADC supply range.</td>
+</tr>
+<tr>
+<td><code>GND</code></td>
+<td><code>GND_LOGIC</code></td>
+<td>Power return</td>
+<td>Return with logic ground, not through track-current paths.</td>
+</tr>
+<tr>
+<td><code>SDA</code></td>
+<td><code>I2C_SDA</code></td>
+<td>Bidirectional</td>
+<td>Shared I2C bus to ESP32 <code>GPIO21</code>.</td>
+</tr>
+<tr>
+<td><code>SCL</code></td>
+<td><code>I2C_SCL</code></td>
+<td>Input</td>
+<td>Shared I2C bus from ESP32 <code>GPIO22</code>.</td>
+</tr>
+<tr>
+<td><code>ADDR</code></td>
+<td><code>GND_LOGIC</code></td>
+<td>Input</td>
+<td>Default address; change only if another device conflicts.</td>
+</tr>
+<tr>
+<td><code>ALERT/RDY</code></td>
+<td><code>ADC_ALERT_N</code> or no-connect</td>
+<td>Output</td>
+<td>Optional conversion-ready/alert signal.</td>
+</tr>
+<tr>
+<td><code>A0</code></td>
+<td><code>ISENSE_CH1_ADC</code></td>
+<td>Input</td>
+<td>Filtered current-sense signal from channel 1 H-bridge.</td>
+</tr>
+<tr>
+<td><code>A1</code></td>
+<td><code>ISENSE_CH2_ADC</code></td>
+<td>Input</td>
+<td>Filtered current-sense signal from channel 2 H-bridge.</td>
+</tr>
+<tr>
+<td><code>A2</code></td>
+<td><code>ISENSE_CH3_ADC</code></td>
+<td>Input</td>
+<td>Filtered current-sense signal from channel 3 H-bridge.</td>
+</tr>
+<tr>
+<td><code>A3</code></td>
+<td><code>ISENSE_CH4_ADC</code></td>
+<td>Input</td>
+<td>Filtered current-sense signal from channel 4 H-bridge.</td>
+</tr>
+</tbody></table>
+<h3>MCP23017 IOX1, Driver Control And Channel LEDs</h3>
+<p>Set IOX1 address pins for <code>0x20</code>: <code>A0</code>, <code>A1</code>, and <code>A2</code> to <code>GND_LOGIC</code>.</p>
+<table>
+<thead>
+<tr>
+<th>MCP23017 pin/function</th>
+<th>Connects to</th>
+<th>Direction</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VDD</code></td>
+<td><code>+3V3</code></td>
+<td>Power input</td>
+<td>3.3 V operation to match ESP32 GPIO levels.</td>
+</tr>
+<tr>
+<td><code>VSS</code></td>
+<td><code>GND_LOGIC</code></td>
+<td>Power return</td>
+<td>Shared logic ground.</td>
+</tr>
+<tr>
+<td><code>SDA</code></td>
+<td><code>I2C_SDA</code></td>
+<td>Bidirectional</td>
+<td>Shared I2C bus.</td>
+</tr>
+<tr>
+<td><code>SCL</code></td>
+<td><code>I2C_SCL</code></td>
+<td>Input</td>
+<td>Shared I2C bus.</td>
+</tr>
+<tr>
+<td><code>RESET</code></td>
+<td><code>+3V3</code> through pull-up, optional <code>IOX_RESET_N</code></td>
+<td>Input</td>
+<td>Keep out of reset during normal operation.</td>
+</tr>
+<tr>
+<td><code>INTA</code> / <code>INTB</code></td>
+<td><code>IOX_INT_N</code> or no-connect</td>
+<td>Output</td>
+<td>Optional interrupt outputs.</td>
+</tr>
+<tr>
+<td><code>A0</code>, <code>A1</code>, <code>A2</code></td>
+<td><code>GND_LOGIC</code></td>
+<td>Inputs</td>
+<td>I2C address <code>0x20</code>.</td>
+</tr>
+<tr>
+<td><code>GPA0</code></td>
+<td><code>NSLEEP_CH1</code></td>
+<td>Output</td>
+<td>Driver sleep/enable for channel 1; add physical pull-down at driver side.</td>
+</tr>
+<tr>
+<td><code>GPA1</code></td>
+<td><code>NSLEEP_CH2</code></td>
+<td>Output</td>
+<td>Driver sleep/enable for channel 2; add physical pull-down at driver side.</td>
+</tr>
+<tr>
+<td><code>GPA2</code></td>
+<td><code>NSLEEP_CH3</code></td>
+<td>Output</td>
+<td>Driver sleep/enable for channel 3; add physical pull-down at driver side.</td>
+</tr>
+<tr>
+<td><code>GPA3</code></td>
+<td><code>NSLEEP_CH4</code></td>
+<td>Output</td>
+<td>Driver sleep/enable for channel 4; add physical pull-down at driver side.</td>
+</tr>
+<tr>
+<td><code>GPA4</code></td>
+<td><code>NFAULT_CH1</code></td>
+<td>Input</td>
+<td>Active-low channel 1 driver fault.</td>
+</tr>
+<tr>
+<td><code>GPA5</code></td>
+<td><code>NFAULT_CH2</code></td>
+<td>Input</td>
+<td>Active-low channel 2 driver fault.</td>
+</tr>
+<tr>
+<td><code>GPA6</code></td>
+<td><code>NFAULT_CH3</code></td>
+<td>Input</td>
+<td>Active-low channel 3 driver fault.</td>
+</tr>
+<tr>
+<td><code>GPA7</code></td>
+<td><code>NFAULT_CH4</code></td>
+<td>Input</td>
+<td>Active-low channel 4 driver fault.</td>
+</tr>
+<tr>
+<td><code>GPB0</code></td>
+<td><code>LED_CH1_ON</code></td>
+<td>Output</td>
+<td>Channel 1 enabled/on LED through resistor or buffer.</td>
+</tr>
+<tr>
+<td><code>GPB1</code></td>
+<td><code>LED_CH2_ON</code></td>
+<td>Output</td>
+<td>Channel 2 enabled/on LED through resistor or buffer.</td>
+</tr>
+<tr>
+<td><code>GPB2</code></td>
+<td><code>LED_CH3_ON</code></td>
+<td>Output</td>
+<td>Channel 3 enabled/on LED through resistor or buffer.</td>
+</tr>
+<tr>
+<td><code>GPB3</code></td>
+<td><code>LED_CH4_ON</code></td>
+<td>Output</td>
+<td>Channel 4 enabled/on LED through resistor or buffer.</td>
+</tr>
+<tr>
+<td><code>GPB4</code></td>
+<td><code>LED_CH1_FAULT</code></td>
+<td>Output</td>
+<td>Channel 1 fault LED through resistor or buffer.</td>
+</tr>
+<tr>
+<td><code>GPB5</code></td>
+<td><code>LED_CH2_FAULT</code></td>
+<td>Output</td>
+<td>Channel 2 fault LED through resistor or buffer.</td>
+</tr>
+<tr>
+<td><code>GPB6</code></td>
+<td><code>LED_CH3_FAULT</code></td>
+<td>Output</td>
+<td>Channel 3 fault LED through resistor or buffer.</td>
+</tr>
+<tr>
+<td><code>GPB7</code></td>
+<td><code>LED_CH4_FAULT</code></td>
+<td>Output</td>
+<td>Channel 4 fault LED through resistor or buffer.</td>
+</tr>
+</tbody></table>
+<h3>MCP23017 IOX2, Panel Inputs And General Status</h3>
+<p>Set IOX2 address pins for <code>0x21</code>: <code>A0</code> to <code>+3V3</code>, and <code>A1</code>/<code>A2</code> to <code>GND_LOGIC</code>.</p>
+<table>
+<thead>
+<tr>
+<th>MCP23017 pin/function</th>
+<th>Connects to</th>
+<th>Direction</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VDD</code></td>
+<td><code>+3V3</code></td>
+<td>Power input</td>
+<td>3.3 V operation to match ESP32 GPIO levels.</td>
+</tr>
+<tr>
+<td><code>VSS</code></td>
+<td><code>GND_LOGIC</code></td>
+<td>Power return</td>
+<td>Shared logic ground.</td>
+</tr>
+<tr>
+<td><code>SDA</code></td>
+<td><code>I2C_SDA</code></td>
+<td>Bidirectional</td>
+<td>Shared I2C bus.</td>
+</tr>
+<tr>
+<td><code>SCL</code></td>
+<td><code>I2C_SCL</code></td>
+<td>Input</td>
+<td>Shared I2C bus.</td>
+</tr>
+<tr>
+<td><code>RESET</code></td>
+<td><code>+3V3</code> through pull-up, optional <code>IOX_RESET_N</code></td>
+<td>Input</td>
+<td>Keep out of reset during normal operation.</td>
+</tr>
+<tr>
+<td><code>INTA</code> / <code>INTB</code></td>
+<td><code>IOX_INT_N</code> or no-connect</td>
+<td>Output</td>
+<td>Optional interrupt outputs.</td>
+</tr>
+<tr>
+<td><code>A0</code></td>
+<td><code>+3V3</code></td>
+<td>Input</td>
+<td>I2C address bit for <code>0x21</code>.</td>
+</tr>
+<tr>
+<td><code>A1</code>, <code>A2</code></td>
+<td><code>GND_LOGIC</code></td>
+<td>Inputs</td>
+<td>I2C address bits for <code>0x21</code>.</td>
+</tr>
+<tr>
+<td><code>GPA0</code></td>
+<td><code>SW_CH1_EN_N</code></td>
+<td>Input</td>
+<td>Active-low debounced channel 1 enable switch.</td>
+</tr>
+<tr>
+<td><code>GPA1</code></td>
+<td><code>SW_CH2_EN_N</code></td>
+<td>Input</td>
+<td>Active-low debounced channel 2 enable switch.</td>
+</tr>
+<tr>
+<td><code>GPA2</code></td>
+<td><code>SW_CH3_EN_N</code></td>
+<td>Input</td>
+<td>Active-low debounced channel 3 enable switch.</td>
+</tr>
+<tr>
+<td><code>GPA3</code></td>
+<td><code>SW_CH4_EN_N</code></td>
+<td>Input</td>
+<td>Active-low debounced channel 4 enable switch.</td>
+</tr>
+<tr>
+<td><code>GPA4</code></td>
+<td><code>SW_ESTOP_N</code></td>
+<td>Input</td>
+<td>Emergency stop/re-arm input; add hardware gating if used as hard safety.</td>
+</tr>
+<tr>
+<td><code>GPA5</code></td>
+<td><code>SW_MASTER_EN_N</code></td>
+<td>Input</td>
+<td>Master track enable input.</td>
+</tr>
+<tr>
+<td><code>GPA6</code></td>
+<td><code>SW_WIFI_SETUP_N</code></td>
+<td>Input</td>
+<td>Wi-Fi setup/provisioning button.</td>
+</tr>
+<tr>
+<td><code>GPA7</code></td>
+<td><code>SW_SERVICE_N</code></td>
+<td>Input</td>
+<td>Spare guarded/service input.</td>
+</tr>
+<tr>
+<td><code>GPB0</code></td>
+<td><code>LED_WIFI</code></td>
+<td>Output</td>
+<td>Wi-Fi status LED through resistor or buffer.</td>
+</tr>
+<tr>
+<td><code>GPB1</code></td>
+<td><code>LED_APP</code></td>
+<td>Output</td>
+<td>App/controller status LED through resistor or buffer.</td>
+</tr>
+<tr>
+<td><code>GPB2</code></td>
+<td><code>LED_FAULT_GLOBAL</code></td>
+<td>Output</td>
+<td>Global fault LED through resistor or buffer.</td>
+</tr>
+<tr>
+<td><code>GPB3</code></td>
+<td><code>BUZZER_EN</code> or no-connect</td>
+<td>Output</td>
+<td>Optional buzzer or spare output.</td>
+</tr>
+<tr>
+<td><code>GPB4</code>-<code>GPB7</code></td>
+<td>Spare test pads or no-connect</td>
+<td>Output/spare</td>
+<td>Reserve for later indicators or service functions.</td>
+</tr>
+</tbody></table>
+<h3>DRV8876 / DRV8251A Class H-Bridge, Repeated Per Channel</h3>
+<p>The exact package pin numbers differ between candidate drivers. Use the selected manufacturer&#39;s recommended application circuit and map these functional pins to the project nets.</p>
+<table>
+<thead>
+<tr>
+<th>Driver pin/function</th>
+<th>Connects to</th>
+<th>Direction</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>VM</code> / motor supply</td>
+<td><code>VM_CHx</code> after <code>FCHx</code></td>
+<td>Power input</td>
+<td>Add local 470-1,000 uF electrolytic and 100 nF ceramic to driver power ground.</td>
+</tr>
+<tr>
+<td><code>PGND</code> / power ground</td>
+<td><code>PGND_CHx</code></td>
+<td>Power return</td>
+<td>Return high current to the matching bus star point.</td>
+</tr>
+<tr>
+<td><code>GND</code> / logic ground</td>
+<td><code>GND_LOGIC</code> or datasheet-required ground join</td>
+<td>Power return</td>
+<td>Follow the selected driver&#39;s ground guidance.</td>
+</tr>
+<tr>
+<td><code>VCC</code> / logic supply, if present</td>
+<td><code>+3V3</code> or datasheet-required logic rail</td>
+<td>Power input</td>
+<td>Some drivers do not have a separate logic supply; check datasheet.</td>
+</tr>
+<tr>
+<td><code>IN1</code></td>
+<td><code>PWM_CHx_A</code> through 100-330 Ohm</td>
+<td>Input</td>
+<td>ESP32 PWM/direction command.</td>
+</tr>
+<tr>
+<td><code>IN2</code></td>
+<td><code>PWM_CHx_B</code> through 100-330 Ohm</td>
+<td>Input</td>
+<td>ESP32 PWM/direction command.</td>
+</tr>
+<tr>
+<td><code>nSLEEP</code> / enable</td>
+<td><code>NSLEEP_CHx</code> through 100-330 Ohm</td>
+<td>Input</td>
+<td>Add pull-down so output stays disabled during boot/reset.</td>
+</tr>
+<tr>
+<td><code>nFAULT</code></td>
+<td><code>NFAULT_CHx</code></td>
+<td>Output</td>
+<td>Pull up to <code>+3V3</code> if open-drain; also feed MCP23017 and optional buffered fault LED.</td>
+</tr>
+<tr>
+<td><code>IPROPI</code> / current sense</td>
+<td><code>IPROPI_CHx</code> then 1 kOhm to <code>ISENSE_CHx_ADC</code></td>
+<td>Output</td>
+<td>Add 1-10 nF filter capacitor from ADC side to <code>GND_LOGIC</code>.</td>
+</tr>
+<tr>
+<td><code>ILIM</code> / current-limit input</td>
+<td><code>RILIMx</code> / trim network per datasheet</td>
+<td>Input</td>
+<td>Calculate for the selected 2.5 A maximum channel limit; verify with dummy load.</td>
+</tr>
+<tr>
+<td><code>OUT1</code></td>
+<td><code>TRK_CHx_A</code> / <code>JTRKx</code> pin 1</td>
+<td>Power output</td>
+<td>Track rail A.</td>
+</tr>
+<tr>
+<td><code>OUT2</code></td>
+<td><code>TRK_CHx_B</code> / <code>JTRKx</code> pin 2</td>
+<td>Power output</td>
+<td>Track rail B.</td>
+</tr>
+<tr>
+<td>Thermal pad, if present</td>
+<td>PCB copper tied per datasheet</td>
+<td>Thermal/electrical</td>
+<td>Follow package layout guidance for heat dissipation and grounding.</td>
+</tr>
+</tbody></table>
 <h2>Low-Voltage Power Input</h2>
 <p>Preferred educational build: use a certified enclosed low-voltage transformer assembly where practical and keep mains away from the controller PCB. The agreed default is an off-the-shelf 120 VA toroidal transformer with two isolated 12 V secondaries, such as the Multicomp Pro MCTA120/12 class. Use the two secondaries independently: secondary A feeds channels 1-2, and secondary B feeds channels 3-4. If an open-frame or toroidal transformer is mounted inside the enclosure, mains wiring must be treated as a separate certified/competent build activity.</p>
 <table>
@@ -98,10 +692,10 @@
 <tr>
 <td>2</td>
 <td>NTC1-NTC2</td>
-<td>Inrush limiter</td>
+<td>Inrush limiters</td>
 <td>Low-voltage NTC or pre-charge resistor/relay sized for each two-channel bus capacitance</td>
 <td>RS UK, Farnell UK, Mouser UK</td>
-<td>Required because the smoothing capacitors can draw a large charging surge. Validate cold and hot restart behaviour.</td>
+<td>Required because smoothing capacitors can draw a large charging surge. Validate cold and hot restart behaviour.</td>
 </tr>
 <tr>
 <td>1</td>
@@ -441,46 +1035,23 @@
 <td>Preferred for ESP32 efficiency. Feed ESP32 5 V/VIN according to board documentation.</td>
 </tr>
 <tr>
-<td>1</td>
-<td>ULM317</td>
-<td>LM317 auxiliary regulator</td>
-<td>LM317T or equivalent TO-220</td>
-<td>RS UK, Farnell UK, Mouser UK, DigiKey UK</td>
-<td>Optional low-current adjustable auxiliary rail, typically 9-10 V from this bus unless bench measurements prove 12 V regulation has enough dropout margin. Heatsink from calculation.</td>
-</tr>
-<tr>
-<td>1</td>
-<td>ULM337</td>
-<td>LM337 negative regulator</td>
-<td>LM337T or equivalent TO-220</td>
-<td>RS UK, Farnell UK, Mouser UK, DigiKey UK</td>
-<td>Optional/DNP for later analogue experiments. Not needed for centre-biased pot throttles.</td>
-</tr>
-<tr>
-<td>2</td>
-<td>Dreg</td>
-<td>Regulator protection diodes</td>
-<td>1N400x or 1N5819, as required by LM317/LM337 datasheet</td>
-<td>RS UK, Farnell UK, Rapid Electronics</td>
-<td>Protects regulator during capacitor discharge.</td>
-</tr>
-<tr>
-<td>4</td>
+<td>as required</td>
 <td>Creg</td>
-<td>Regulator capacitors</td>
-<td>Values per regulator/buck datasheets</td>
+<td>Buck regulator capacitors</td>
+<td>Values per selected buck regulator datasheet</td>
 <td>RS UK, Farnell UK, Mouser UK</td>
-<td>Use manufacturer layout guidance.</td>
+<td>Use manufacturer layout guidance and keep switching-current loops short.</td>
 </tr>
 <tr>
-<td>2</td>
+<td>as required</td>
 <td>HSreg</td>
-<td>Heatsinks</td>
-<td>TO-220 clip-on or bolted heatsink as calculated</td>
+<td>Regulator heatsink or thermal pad</td>
+<td>Only if required by the selected regulator module or IC</td>
 <td>RS UK, Farnell UK, CPC/Farnell</td>
-<td>Required if linear regulator dissipation is significant.</td>
+<td>Validate regulator temperature at worst-case logic load.</td>
 </tr>
 </tbody></table>
+<p>LM317 and LM337 regulators are not required for the standard centre-biased digital controller and are deliberately omitted from the default procurement list. If a later bench experiment genuinely needs an adjustable positive auxiliary rail or a negative analogue rail, add those regulators as <code>DNP</code> optional circuits with their datasheet resistor networks, protection diodes, capacitors, and heatsinking calculated for that specific use.</p>
 <h2>Interconnect, Protection, And Build Hardware</h2>
 <table>
 <thead>

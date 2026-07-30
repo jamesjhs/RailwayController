@@ -34,7 +34,6 @@ Project documentation and design notes should cite official or trusted sources w
 - [MDN Web App Manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest) and [web.dev Web App Manifest](https://web.dev/learn/pwa/web-app-manifest) for manifest structure, icons, theme metadata, and app installation expectations.
 - [Espressif ESP32 Technical Reference Manual](https://documentation.espressif.com/esp32_technical_reference_manual_en.pdf) for ESP32 peripherals, Wi-Fi, timers, GPIO, PWM/LEDC behaviour, and embedded constraints.
 - [Espressif ESP-IDF ADC documentation](https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32/api-reference/peripherals/adc.html) for ADC1/ADC2 constraints, ADC noise behaviour, bypass capacitors, and multisampling.
-- [Texas Instruments LM317 datasheet](https://www.ti.com/lit/ds/symlink/lm317.pdf) and [Texas Instruments LM137/LM337 datasheet](https://www.ti.com/lit/ds/symlink/lm137.pdf) for adjustable positive and negative regulator operating limits, thermal behaviour, and protection characteristics.
 - [Texas Instruments DRV8876 datasheet](https://www.ti.com/lit/ds/symlink/drv8876.pdf) for a protected brushed-DC H-bridge with integrated current sensing, current regulation, and fault reporting.
 - [Texas Instruments DRV8251A product and datasheet](https://www.ti.com/product/DRV8251A) for a higher-voltage 50 V, 4.1 A H-bridge option with current-sense feedback in the same protected brushed-DC motor-driver class.
 - [Littelfuse TVS diode application guidance](https://www.littelfuse.com/assetdocs/tvs-diode-overview-application-note?assetguid=26685cec-30be-4b68-b9f2-6956384c9129) for suppressing transients from inductive load switching.
@@ -102,7 +101,7 @@ Planned hardware areas:
 - Step-down 12 V AC power transformer suitable for model railway use.
 - Bridge rectifier sized for expected current and thermal load.
 - Smoothing capacitors sized for the rectified supply and load ripple.
-- LM317 and LM337 regulator stages where appropriate for adjustable regulated rails or reference/control sections.
+- Efficient 5 V buck regulation for the ESP32 logic rail, with any auxiliary adjustable regulators treated as optional DNP experiment circuits only when a real need is proven.
 - PWM-controlled motor output stage suitable for bi-directional DC track control.
 - Output driver protection for short circuits, inductive spikes, overheating, and reverse polarity.
 - Channel output power status LEDs.
@@ -145,8 +144,6 @@ Certified 120 VA, 2 x 12 V low-voltage AC transformer
         +---- TVS diode across each DC bus
         |
         +---- Per-channel fuse/PPTC to protected H-bridge driver
-        |
-        +---- LM317 regulated auxiliary rail
         |
         +---- Buck or LDO 5 V / 3.3 V logic rail for ESP32
 ```
@@ -280,15 +277,11 @@ Practical operating rule:
 - The PWA should show a warning when a channel is marked as running multiple locomotives, because all locomotives on that channel will start, stop, reverse, and fault together.
 - Firmware, the PWA, the circuit diagram, and the bill of materials should enforce the same standard channel limit.
 
-### LM317 And LM337 Regulator Use
+### Logic Regulator Use
 
-The initial design keeps LM317/LM337 parts in auxiliary and educational roles, not as the main motor speed controller. This avoids using linear regulators as hot, inefficient motor throttles while still teaching adjustable regulation safely.
+The standard centre-biased digital controller does not require LM317 or LM337 regulators. The default build uses an efficient buck regulator for the ESP32 logic supply, feeding either the DevKit `VIN/5V` input or a validated direct `3V3` path.
 
-- `U2 LM317`: adjustable positive auxiliary rail, initially set to 12 V for relays, indicators, or accessory logic where required.
-- `U3 LM317` or a modern buck module: 5 V rail feeding a known-good 3.3 V regulator for the ESP32 board, depending on the chosen ESP32 module.
-- `U4 LM337`: optional negative reference rail for analogue bench experiments, centre-zero throttle input conditioning, or op-amp experiments. It should be omitted from the first minimal digital-only build if no negative rail is required.
-- Follow the LM317/LM337 datasheet requirements for input/output capacitors, adjustment resistor network, dropout voltage, protection diodes, and heatsinking.
-- Do not feed ESP32 GPIO or ADC pins with negative voltage. Any analogue input derived from an LM337-assisted circuit must be level-shifted and clamped into the ESP32's safe input range.
+LM317/LM337 circuits may still be useful as later educational experiments or for a proven auxiliary rail, but they should be marked `DNP`, omitted from the default procurement list, and populated only after their datasheet resistor networks, capacitors, protection diodes, dropout margin, and heatsinking have been calculated for a specific requirement. Do not feed ESP32 GPIO or ADC pins with negative voltage.
 
 ### Control And Status I/O
 
@@ -432,9 +425,8 @@ Acceleration behaviour:
 | C2-C5 | Ceramic bypass capacitors | 100 nF near IC supply pins | Controls local high-frequency noise. |
 | TVS1 | TVS diode | Standoff above maximum normal bus, clamp below driver abs max | Suppresses inductive and wiring transients. |
 | U1 | H-bridge motor driver | TI DRV8876 or DRV8251A class, configured for up to 2.5 A/channel and thermally validated | Provides PWM motor drive, current regulation, current feedback, and fault reporting within the standard build envelope. |
-| U2 | LM317 | TO-220 or suitable package with heatsink as calculated | Adjustable positive auxiliary rail. |
-| U3 | Logic regulator | Efficient 5 V buck plus 3.3 V ESP32 regulator, or validated dev-board input regulator | Avoids overheating the ESP32 supply path. |
-| U4 | LM337 | Optional, fitted only for negative-rail experiments | Supports educational analogue experiments without affecting the minimum build. |
+| U2 | Logic regulator | Efficient 5 V buck plus 3.3 V ESP32 regulator, or validated dev-board input regulator | Avoids overheating the ESP32 supply path. |
+| U3/U4 | Optional auxiliary regulators | DNP LM317/LM337 or other regulators only if a later tested auxiliary function requires them | Not part of the default build or procurement list. |
 | R/C network | Sense/filter parts | Datasheet-calculated values | Sets current limit and filters current feedback. |
 | SW1 | Emergency stop | Latching or prominent momentary input | Provides immediate user stop path. |
 | J1/J2 | Screw terminals | Rated above channel current | Safe transformer and track connections. |
@@ -557,7 +549,7 @@ Work:
 
 - Build and test the isolated low-voltage AC input, fuse/PPTC protection, bridge rectifier, smoothing capacitors, TVS clamp, bleed resistor, and inrush-limiting path.
 - Measure transformer no-load voltage, full-load voltage, rectified bus voltage, ripple, capacitor discharge time, and inrush behaviour.
-- Validate the buck regulator, optional LM317/LM337 auxiliary rails, thermal behaviour, and ESP32 supply stability.
+- Validate the buck regulator, ESP32 supply stability, and any optional DNP auxiliary regulator rails only if a specific later circuit requires them.
 - Prototype one H-bridge channel first, then repeat across four channels only after the single-channel design behaves predictably.
 - Set hardware current regulation from datasheet equations, then verify with current-limited bench supply and dummy loads.
 - Test short-circuit handling, fault reporting, thermal rise, reset/retry behaviour, and software latch handling.
@@ -639,7 +631,7 @@ Current status as of 2026-07-29: the project is in **Phase 1: Research And Archi
 - Created the initial project documentation.
 - Captured the core aim: an ESP32-hosted local PWA for controlling a two-rail OO-gauge railway with variable speed and forward/reverse operation.
 - Recorded educational motivation, target locomotive compatibility, PWA expectations, safety principles, hardware direction, and staged development plan.
-- Added an initial source-backed circuit design using an isolated low-voltage AC supply, bridge rectification, smoothing, protected H-bridge PWM motor drive, LM317/LM337 auxiliary regulation, status LEDs, and a bench-validation checklist.
+- Added an initial source-backed circuit design using an isolated low-voltage AC supply, bridge rectification, smoothing, protected H-bridge PWM motor drive, auxiliary-regulator notes, status LEDs, and a bench-validation checklist.
 - Added a four-channel centre-biased variable-resistor hardware design with complete draft bill of materials and circuit diagram.
 - Added debounced per-channel physical on/off switches and a documented control-arbitration rule: the most recent meaningful PWA or physical throttle command persists, while switch-off, emergency stop, and faults remain safety overrides.
 - Added pre-commit physical/software design-review lessons covering ADC noise, panel wiring, switch bounce, emergency-stop asymmetry, re-enable behaviour, boot-state safety, layered fault handling, PWM motor profiles, and required telemetry.

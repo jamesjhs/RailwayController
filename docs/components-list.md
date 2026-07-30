@@ -26,6 +26,130 @@ UK supplier suggestions prioritise established distributors with traceable parts
 | 1 | PCB1 | Prototype PCB or custom PCB | 2 oz copper preferred for power areas, or separate control PCB plus bus wiring | JLCPCB, PCBWay, Aisler, local UK PCB services | Keep track-power routes short, wide, and mechanically secure. Breadboard only the logic, never the track-power path. |
 | 1 | ENC1 | Enclosure | Vented ABS or polycarbonate enclosure with space for transformer, heatsinks, wiring, and strain relief | RS UK, Farnell UK, CPC/Farnell | If mains transformer is inside, use proper cord grip, fuse holder, earth/insulation practice, and competent-person assembly. |
 
+## Large Component Pinout Connection Reference
+
+These mappings are the intended logical connections for schematic capture and harness planning. Confirm the exact silkscreen, module orientation, and package pin numbers against the purchased board or IC datasheet before wiring, because DevKit clones and breakout boards vary.
+
+### ESP32 WROOM DevKit v1 / ESP32-DevKitC
+
+| Board pin / GPIO | Connects to | Direction | Notes |
+| --- | --- | --- | --- |
+| `VIN` or `5V` | `+5V_LOGIC` from `REG5V` buck output | Power input | Use only if feeding the DevKit regulator. Do not also force-feed `3V3` unless the board power path is understood. |
+| `3V3` | `+3V3` logic rail | Power output or regulated input | Usually supplied by the DevKit regulator when `VIN/5V` is used. May feed light logic only within board limits. |
+| `GND` | `GND_LOGIC` | Power return | Tie to logic star point; do not carry track current through DevKit ground pins. |
+| `GPIO21` | `I2C_SDA` | Bidirectional | Shared SDA for ADS1015/ADS1115 and both MCP23017 expanders, pulled up to `+3V3`. |
+| `GPIO22` | `I2C_SCL` | Output | Shared SCL for ADS1015/ADS1115 and both MCP23017 expanders, pulled up to `+3V3`. |
+| `GPIO32` | `THROTTLE_CH1_ADC` | Input | ADC1 input from RV1 wiper through 1 kOhm / 100 nF filter. |
+| `GPIO33` | `THROTTLE_CH2_ADC` | Input | ADC1 input from RV2 wiper through 1 kOhm / 100 nF filter. |
+| `GPIO34` | `THROTTLE_CH3_ADC` | Input | ADC1 input-only pin from RV3 wiper through 1 kOhm / 100 nF filter. |
+| `GPIO35` | `THROTTLE_CH4_ADC` | Input | ADC1 input-only pin from RV4 wiper through 1 kOhm / 100 nF filter. |
+| `GPIO16` | `PWM_CH1_A` | Output | Channel 1 H-bridge IN1/PWM input through 100-330 Ohm series resistor. |
+| `GPIO17` | `PWM_CH1_B` | Output | Channel 1 H-bridge IN2/DIR input through 100-330 Ohm series resistor. |
+| `GPIO18` | `PWM_CH2_A` | Output | Channel 2 H-bridge IN1/PWM input through 100-330 Ohm series resistor. |
+| `GPIO19` | `PWM_CH2_B` | Output | Channel 2 H-bridge IN2/DIR input through 100-330 Ohm series resistor. |
+| `GPIO23` | `PWM_CH3_A` | Output | Channel 3 H-bridge IN1/PWM input through 100-330 Ohm series resistor. |
+| `GPIO25` | `PWM_CH3_B` | Output | Channel 3 H-bridge IN2/DIR input through 100-330 Ohm series resistor. |
+| `GPIO26` | `PWM_CH4_A` | Output | Channel 4 H-bridge IN1/PWM input through 100-330 Ohm series resistor. |
+| `GPIO27` | `PWM_CH4_B` | Output | Channel 4 H-bridge IN2/DIR input through 100-330 Ohm series resistor. |
+| `GPIO36` | `IOX_INT_N`, optional | Input | Optional shared MCP23017 interrupt with external pull-up. |
+| `GPIO1/TX0` | `ESP_TX0` programming header, optional | Output | Leave available for serial diagnostics/programming. |
+| `GPIO3/RX0` | `ESP_RX0` programming header, optional | Input | Leave available for serial diagnostics/programming. |
+| `GPIO0` | `ESP_IO0_BOOT` programming header, optional | Input | Boot/program pin; do not use for track-power control. |
+| `EN` | `ESP_EN` reset/programming header, optional | Input | Pull/reset according to DevKit design. |
+
+### ADS1015 / ADS1115 I2C ADC
+
+| ADC pin/function | Connects to | Direction | Notes |
+| --- | --- | --- | --- |
+| `VDD` | `+3V3` | Power input | Keep ADC input voltages inside the selected ADC supply range. |
+| `GND` | `GND_LOGIC` | Power return | Return with logic ground, not through track-current paths. |
+| `SDA` | `I2C_SDA` | Bidirectional | Shared I2C bus to ESP32 `GPIO21`. |
+| `SCL` | `I2C_SCL` | Input | Shared I2C bus from ESP32 `GPIO22`. |
+| `ADDR` | `GND_LOGIC` | Input | Default address; change only if another device conflicts. |
+| `ALERT/RDY` | `ADC_ALERT_N` or no-connect | Output | Optional conversion-ready/alert signal. |
+| `A0` | `ISENSE_CH1_ADC` | Input | Filtered current-sense signal from channel 1 H-bridge. |
+| `A1` | `ISENSE_CH2_ADC` | Input | Filtered current-sense signal from channel 2 H-bridge. |
+| `A2` | `ISENSE_CH3_ADC` | Input | Filtered current-sense signal from channel 3 H-bridge. |
+| `A3` | `ISENSE_CH4_ADC` | Input | Filtered current-sense signal from channel 4 H-bridge. |
+
+### MCP23017 IOX1, Driver Control And Channel LEDs
+
+Set IOX1 address pins for `0x20`: `A0`, `A1`, and `A2` to `GND_LOGIC`.
+
+| MCP23017 pin/function | Connects to | Direction | Notes |
+| --- | --- | --- | --- |
+| `VDD` | `+3V3` | Power input | 3.3 V operation to match ESP32 GPIO levels. |
+| `VSS` | `GND_LOGIC` | Power return | Shared logic ground. |
+| `SDA` | `I2C_SDA` | Bidirectional | Shared I2C bus. |
+| `SCL` | `I2C_SCL` | Input | Shared I2C bus. |
+| `RESET` | `+3V3` through pull-up, optional `IOX_RESET_N` | Input | Keep out of reset during normal operation. |
+| `INTA` / `INTB` | `IOX_INT_N` or no-connect | Output | Optional interrupt outputs. |
+| `A0`, `A1`, `A2` | `GND_LOGIC` | Inputs | I2C address `0x20`. |
+| `GPA0` | `NSLEEP_CH1` | Output | Driver sleep/enable for channel 1; add physical pull-down at driver side. |
+| `GPA1` | `NSLEEP_CH2` | Output | Driver sleep/enable for channel 2; add physical pull-down at driver side. |
+| `GPA2` | `NSLEEP_CH3` | Output | Driver sleep/enable for channel 3; add physical pull-down at driver side. |
+| `GPA3` | `NSLEEP_CH4` | Output | Driver sleep/enable for channel 4; add physical pull-down at driver side. |
+| `GPA4` | `NFAULT_CH1` | Input | Active-low channel 1 driver fault. |
+| `GPA5` | `NFAULT_CH2` | Input | Active-low channel 2 driver fault. |
+| `GPA6` | `NFAULT_CH3` | Input | Active-low channel 3 driver fault. |
+| `GPA7` | `NFAULT_CH4` | Input | Active-low channel 4 driver fault. |
+| `GPB0` | `LED_CH1_ON` | Output | Channel 1 enabled/on LED through resistor or buffer. |
+| `GPB1` | `LED_CH2_ON` | Output | Channel 2 enabled/on LED through resistor or buffer. |
+| `GPB2` | `LED_CH3_ON` | Output | Channel 3 enabled/on LED through resistor or buffer. |
+| `GPB3` | `LED_CH4_ON` | Output | Channel 4 enabled/on LED through resistor or buffer. |
+| `GPB4` | `LED_CH1_FAULT` | Output | Channel 1 fault LED through resistor or buffer. |
+| `GPB5` | `LED_CH2_FAULT` | Output | Channel 2 fault LED through resistor or buffer. |
+| `GPB6` | `LED_CH3_FAULT` | Output | Channel 3 fault LED through resistor or buffer. |
+| `GPB7` | `LED_CH4_FAULT` | Output | Channel 4 fault LED through resistor or buffer. |
+
+### MCP23017 IOX2, Panel Inputs And General Status
+
+Set IOX2 address pins for `0x21`: `A0` to `+3V3`, and `A1`/`A2` to `GND_LOGIC`.
+
+| MCP23017 pin/function | Connects to | Direction | Notes |
+| --- | --- | --- | --- |
+| `VDD` | `+3V3` | Power input | 3.3 V operation to match ESP32 GPIO levels. |
+| `VSS` | `GND_LOGIC` | Power return | Shared logic ground. |
+| `SDA` | `I2C_SDA` | Bidirectional | Shared I2C bus. |
+| `SCL` | `I2C_SCL` | Input | Shared I2C bus. |
+| `RESET` | `+3V3` through pull-up, optional `IOX_RESET_N` | Input | Keep out of reset during normal operation. |
+| `INTA` / `INTB` | `IOX_INT_N` or no-connect | Output | Optional interrupt outputs. |
+| `A0` | `+3V3` | Input | I2C address bit for `0x21`. |
+| `A1`, `A2` | `GND_LOGIC` | Inputs | I2C address bits for `0x21`. |
+| `GPA0` | `SW_CH1_EN_N` | Input | Active-low debounced channel 1 enable switch. |
+| `GPA1` | `SW_CH2_EN_N` | Input | Active-low debounced channel 2 enable switch. |
+| `GPA2` | `SW_CH3_EN_N` | Input | Active-low debounced channel 3 enable switch. |
+| `GPA3` | `SW_CH4_EN_N` | Input | Active-low debounced channel 4 enable switch. |
+| `GPA4` | `SW_ESTOP_N` | Input | Emergency stop/re-arm input; add hardware gating if used as hard safety. |
+| `GPA5` | `SW_MASTER_EN_N` | Input | Master track enable input. |
+| `GPA6` | `SW_WIFI_SETUP_N` | Input | Wi-Fi setup/provisioning button. |
+| `GPA7` | `SW_SERVICE_N` | Input | Spare guarded/service input. |
+| `GPB0` | `LED_WIFI` | Output | Wi-Fi status LED through resistor or buffer. |
+| `GPB1` | `LED_APP` | Output | App/controller status LED through resistor or buffer. |
+| `GPB2` | `LED_FAULT_GLOBAL` | Output | Global fault LED through resistor or buffer. |
+| `GPB3` | `BUZZER_EN` or no-connect | Output | Optional buzzer or spare output. |
+| `GPB4`-`GPB7` | Spare test pads or no-connect | Output/spare | Reserve for later indicators or service functions. |
+
+### DRV8876 / DRV8251A Class H-Bridge, Repeated Per Channel
+
+The exact package pin numbers differ between candidate drivers. Use the selected manufacturer's recommended application circuit and map these functional pins to the project nets.
+
+| Driver pin/function | Connects to | Direction | Notes |
+| --- | --- | --- | --- |
+| `VM` / motor supply | `VM_CHx` after `FCHx` | Power input | Add local 470-1,000 uF electrolytic and 100 nF ceramic to driver power ground. |
+| `PGND` / power ground | `PGND_CHx` | Power return | Return high current to the matching bus star point. |
+| `GND` / logic ground | `GND_LOGIC` or datasheet-required ground join | Power return | Follow the selected driver's ground guidance. |
+| `VCC` / logic supply, if present | `+3V3` or datasheet-required logic rail | Power input | Some drivers do not have a separate logic supply; check datasheet. |
+| `IN1` | `PWM_CHx_A` through 100-330 Ohm | Input | ESP32 PWM/direction command. |
+| `IN2` | `PWM_CHx_B` through 100-330 Ohm | Input | ESP32 PWM/direction command. |
+| `nSLEEP` / enable | `NSLEEP_CHx` through 100-330 Ohm | Input | Add pull-down so output stays disabled during boot/reset. |
+| `nFAULT` | `NFAULT_CHx` | Output | Pull up to `+3V3` if open-drain; also feed MCP23017 and optional buffered fault LED. |
+| `IPROPI` / current sense | `IPROPI_CHx` then 1 kOhm to `ISENSE_CHx_ADC` | Output | Add 1-10 nF filter capacitor from ADC side to `GND_LOGIC`. |
+| `ILIM` / current-limit input | `RILIMx` / trim network per datasheet | Input | Calculate for the selected 2.5 A maximum channel limit; verify with dummy load. |
+| `OUT1` | `TRK_CHx_A` / `JTRKx` pin 1 | Power output | Track rail A. |
+| `OUT2` | `TRK_CHx_B` / `JTRKx` pin 2 | Power output | Track rail B. |
+| Thermal pad, if present | PCB copper tied per datasheet | Thermal/electrical | Follow package layout guidance for heat dissipation and grounding. |
+
 ## Low-Voltage Power Input
 
 Preferred educational build: use a certified enclosed low-voltage transformer assembly where practical and keep mains away from the controller PCB. The agreed default is an off-the-shelf 120 VA toroidal transformer with two isolated 12 V secondaries, such as the Multicomp Pro MCTA120/12 class. Use the two secondaries independently: secondary A feeds channels 1-2, and secondary B feeds channels 3-4. If an open-frame or toroidal transformer is mounted inside the enclosure, mains wiring must be treated as a separate certified/competent build activity.
@@ -94,11 +218,10 @@ Preferred educational build: use a certified enclosed low-voltage transformer as
 | Qty | Reference | Component | Suggested part/specification | Suggested UK suppliers | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | REG5V | Buck regulator | 5 V, 1 A or higher, input at least 30 V, preferably 36 V or higher | Pololu via Pimoroni/The Pi Hut, RS UK, Farnell UK, Mouser UK | Preferred for ESP32 efficiency. Feed ESP32 5 V/VIN according to board documentation. |
-| 1 | ULM317 | LM317 auxiliary regulator | LM317T or equivalent TO-220 | RS UK, Farnell UK, Mouser UK, DigiKey UK | Optional low-current adjustable auxiliary rail, typically 9-10 V from this bus unless bench measurements prove 12 V regulation has enough dropout margin. Heatsink from calculation. |
-| 1 | ULM337 | LM337 negative regulator | LM337T or equivalent TO-220 | RS UK, Farnell UK, Mouser UK, DigiKey UK | Optional/DNP for later analogue experiments. Not needed for centre-biased pot throttles. |
-| 2 | Dreg | Regulator protection diodes | 1N400x or 1N5819, as required by LM317/LM337 datasheet | RS UK, Farnell UK, Rapid Electronics | Protects regulator during capacitor discharge. |
-| 4 | Creg | Regulator capacitors | Values per regulator/buck datasheets | RS UK, Farnell UK, Mouser UK | Use manufacturer layout guidance. |
-| 2 | HSreg | Heatsinks | TO-220 clip-on or bolted heatsink as calculated | RS UK, Farnell UK, CPC/Farnell | Required if linear regulator dissipation is significant. |
+| as required | Creg | Buck regulator capacitors | Values per selected buck regulator datasheet | RS UK, Farnell UK, Mouser UK | Use manufacturer layout guidance and keep switching-current loops short. |
+| as required | HSreg | Regulator heatsink or thermal pad | Only if required by the selected regulator module or IC | RS UK, Farnell UK, CPC/Farnell | Validate regulator temperature at worst-case logic load. |
+
+LM317 and LM337 regulators are not required for the standard centre-biased digital controller and are deliberately omitted from the default procurement list. If a later bench experiment genuinely needs an adjustable positive auxiliary rail or a negative analogue rail, add those regulators as `DNP` optional circuits with their datasheet resistor networks, protection diodes, capacitors, and heatsinking calculated for that specific use.
 
 ## Interconnect, Protection, And Build Hardware
 
