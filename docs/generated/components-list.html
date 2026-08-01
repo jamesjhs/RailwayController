@@ -118,3 +118,147 @@ Only then connect known analogue locomotives.
 <p>&bull; Texas Instruments DRV8251A product page: https://www.ti.com/product/DRV8251A</p>
 <p>&bull; Littelfuse TVS diode guidance: https://www.littelfuse.com/assetdocs/tvs-diode-overview-application-note?assetguid=26685cec-30be-4b68-b9f2-6956384c9129</p>
 <p>&bull; Littelfuse PolySwitch resettable PPTC devices: https://www.littelfuse.com/products/fuses-overcurrent-protection/polyswitch-resettable-pptc-devices</p>
+<h2>Purchase List</h2>
+<p>Indicative single-quantity prices checked online on 2026-08-01. Prices exclude VAT unless marked incl. VAT, and exclude delivery.</p>
+<table>
+<thead>
+<tr>
+<th>Qty</th>
+<th>Component to buy</th>
+<th>Manufacturer / part number</th>
+<th>Suggested vendor/s</th>
+<th>Approx. price in GBP</th>
+<th>Brief description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>ESP32 development board</td>
+<td>Espressif <code>ESP32-DevKitC-32E</code></td>
+<td>Rapid Electronics, Mouser UK, Farnell UK</td>
+<td>£10.40 ex VAT at Rapid</td>
+<td>Prebuilt ESP32-WROOM development board for hosting the PWA, Wi-Fi setup, local API, PWM control, and telemetry.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Protected DC motor / voltage controller board</td>
+<td>Pololu item <code>4035</code>, DRV8874 Single Brushed DC Motor Driver Carrier</td>
+<td>Pimoroni, Pololu, TME</td>
+<td>about £10-£14 depending on vendor/import</td>
+<td>Prebuilt H-bridge carrier for reversible track output, PWM speed control, current regulation, current sense, and fault reporting.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>5 V buck regulator board</td>
+<td>Pololu item <code>2831</code>, <code>D24V10F5</code></td>
+<td>The Pi Hut, Pololu, authorised Pololu distributors</td>
+<td>£12.00 incl. VAT at The Pi Hut</td>
+<td>Prebuilt 5 V, 1 A step-down regulator module for powering the ESP32 logic side from the rectified low-voltage supply.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Bridge rectifier</td>
+<td>Multicomp Pro <code>KBPC2504</code>, Farnell order <code>2675387</code></td>
+<td>Farnell UK</td>
+<td>£3.66 ex VAT</td>
+<td>25 A, 400 V bridge rectifier module for converting the transformer secondary AC into the DC motor bus.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bulk smoothing capacitors</td>
+<td>Panasonic <code>ECA1VHG472</code>, Farnell order <code>1848554</code></td>
+<td>Farnell UK</td>
+<td>£3.44 each ex VAT</td>
+<td>4700 uF, 35 V radial electrolytic capacitors for smoothing the rectified DC bus; use higher voltage/ripple rating if measurements require it.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Bus TVS diode</td>
+<td>Littelfuse <code>1.5KE24CA</code>, Farnell order <code>2777083</code></td>
+<td>Farnell UK</td>
+<td>£0.81 ex VAT</td>
+<td>Bidirectional transient suppressor for clamping motor and wiring spikes on the DC bus; final voltage choice must follow measured bus voltage.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Panel fuse holder</td>
+<td>RS PRO, RS stock <code>563-784</code></td>
+<td>RS UK</td>
+<td>£5.54 ex VAT</td>
+<td>Panel-mount holder for the low-voltage secondary fuse or track-output fuse.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5 x 20 mm cartridge fuses</td>
+<td>Littelfuse <code>02393.15MXP</code>, Farnell order <code>1596649</code></td>
+<td>Farnell UK</td>
+<td>£1.01 each ex VAT</td>
+<td>3.15 A time-delay spare fuses; exact current rating must be recalculated from transformer, wiring, driver, and locomotive measurements.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Main track-enable toggle switch</td>
+<td>RS PRO DPST on-off toggle, RS stock <code>206-6992</code></td>
+<td>RS UK</td>
+<td>£7.65 ex VAT</td>
+<td>Physical low-voltage track-enable switch so the controller cannot energise track power by software alone.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Emergency stop button</td>
+<td>Schneider Electric Harmony <code>ZB4BS844</code></td>
+<td>RS UK, Farnell UK</td>
+<td>about £24.35 ex VAT at RS</td>
+<td>Twist-release emergency stop button for a direct driver-enable inhibit path.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Logic/status LED pack</td>
+<td>DFRobot <code>FIT0242</code></td>
+<td>CPC/Farnell</td>
+<td>£3.02 ex VAT</td>
+<td>Mixed 5 mm LED kit for power, Wi-Fi/app, track enabled, and fault indicators.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>LED resistor pack</td>
+<td>Multicomp Pro <code>MCF-0.25W-1K</code>, CPC order <code>RE03803</code></td>
+<td>CPC/Farnell</td>
+<td>£0.93 ex VAT per 100-pack</td>
+<td>1 kOhm quarter-watt resistors for basic status LED current limiting and general prototyping.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Stripboard / logic prototyping board</td>
+<td>R-TECH <code>340412</code>, Rapid order <code>34-0412</code></td>
+<td>Rapid Electronics</td>
+<td>£2.69 ex VAT</td>
+<td>0.1 inch stripboard for logic-only prototyping; do not carry transformer or track current on stripboard copper.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Track and power terminal block pack</td>
+<td>RS PRO 2-contact 5.08 mm pluggable terminal block, RS stock <code>262-4299</code></td>
+<td>RS UK</td>
+<td>£6.83 ex VAT per box of 10</td>
+<td>Rated screw terminals for low-voltage power and track wiring; confirm current rating before final build.</td>
+</tr>
+<tr>
+<td>1</td>
+<td>ABS enclosure</td>
+<td>RS PRO enclosure, RS stock <code>186-6823</code></td>
+<td>RS UK</td>
+<td>£18.75 ex VAT</td>
+<td>General-purpose insulated enclosure for the prototype electronics, wiring, switches, and ventilation planning.</td>
+</tr>
+<tr>
+<td>1 set</td>
+<td>Hook-up wire, ferrules, heatshrink, standoffs</td>
+<td>Supplier-specific; use rated stranded equipment wire and insulated crimp/ferrule system</td>
+<td>RS UK, Farnell UK, CPC/Farnell, Rapid Electronics</td>
+<td>allow £15-£30</td>
+<td>Mechanical and wiring consumables for safe low-voltage assembly, strain relief, and separation of logic wiring from track-current wiring.</td>
+</tr>
+</tbody>
+</table>
