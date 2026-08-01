@@ -1,354 +1,221 @@
-# Four-Channel Centre-Biased Circuit Diagram
+# PWA-Controlled DC Circuit And Logic Flow
 
-This diagram shows the intended electrical architecture for four centre-biased variable-resistor throttles. The physical assembly target is 0.1 inch (2.54 mm) stripboard/veroboard for logic, with separately supported heavy wiring and terminals for track power. No loose surface-mount component is to be hand-soldered. Factory-assembled ESP32, ADC, regulator, and motor-driver modules may be used only through their 2.54 mm through-hole headers or wired power terminals.
+This document describes a simplified DC-only circuit and control flow for a custom ESP32/PWA railway controller. DCC function planning has been removed. The only retained design assumptions are the AC toroidal transformer, ESP32 WROOM DevKit 1, and buck converters.
 
-Bare motor-driver ICs are not permitted. The preferred standard prototype is four Pololu DRV8874 carriers, item `4035`, connected through 0.1 inch control headers and separately supported power wiring. Each carrier is rated about 2.1 A continuous without added cooling and provides adjustable active current regulation, current feedback, and fault output. Configure 2.5 A only as a short-duration stall/fault ceiling and retain the initial 1.5 A operational firmware threshold. M5Stack `A092` remains a valid reduced-current alternative at 1.5 A output/2 A peak.
+The design is a feasibility architecture, not a build-ready schematic.
 
 ## Top-Level Circuit
 
 ```mermaid
 flowchart LR
-    ACIN["Certified 120 VA toroidal transformer<br/>2 x isolated 12 V secondaries"]
-    F0["FAC1-FAC2 secondary fuses<br/>plus FCH1-FCH4 channel protection"]
-    SWMAIN["SWMAIN 4-pole low-voltage<br/>AC main power switch"]
-    NTC["NTC1-NTC2 / pre-charge<br/>inrush limiters"]
-    BR["BR1-BR2 two-channel<br/>10 A+ bridge rectifiers"]
-    BUSA["VM_BUS_A<br/>channels 1-2<br/>approx. 16-21 V normal"]
-    BUSB["VM_BUS_B<br/>channels 3-4<br/>approx. 16-21 V normal"]
-    CBANK["CbulkA/CbulkB<br/>one bank per two-channel bus"]
-    TVS["TVS1/TVS2 across buses<br/>selected after bus measurement"]
-    BLEED["Rbleed1/Rbleed2<br/>bus discharge"]
-    BUCK["REG5V buck regulator<br/>5 V >= 1 A"]
-    ESP["ESP32-WROOM DevKit v1<br/>3.3 V logic"]
-    ADC["ADS1015/ADS1115 I2C ADC<br/>current telemetry"]
-    IOX1["MCP23017 IOX1<br/>nSLEEP, nFAULT, channel LEDs"]
-    IOX2["MCP23017 IOX2<br/>debounced switches, buttons, status LEDs"]
+    T1["Existing isolated AC toroidal transformer"]
+    FSEC["Low-voltage secondary fuse"]
+    SWPWR["Low-voltage power switch"]
+    INRUSH["Inrush limiter / pre-charge"]
+    BR1["Bridge rectifier"]
+    VM["VM DC bus<br/>measured from transformer"]
+    CBUS["Bulk capacitor bank<br/>plus HF bypass"]
+    TVS["TVS clamp and bleed resistor"]
+    BUCK["Existing buck converters<br/>5 V / 3.3 V logic"]
+    ESP["ESP32 WROOM DevKit 1<br/>PWA host and DC control authority"]
+    GATE["Hardware enable gate<br/>normally off"]
+    FAST["Current limit / fault trip<br/>driver or comparator"]
+    DRV["Protected brushed-DC H-bridge<br/>current sense + fault"]
+    TRACK["DC track output"]
+    ADC["Voltage/current telemetry<br/>ADC inputs"]
+    UI["Local PWA throttle<br/>phone/tablet/desktop"]
+    ESTOP["Physical e-stop and track enable"]
 
-    ACIN --> F0 --> SWMAIN --> NTC --> BR
-    BR --> BUSA
-    BR --> BUSB
-    BUSA --> CBANK
-    BUSB --> CBANK
-    BUSA --> TVS
-    BUSB --> TVS
-    BUSA --> BLEED
-    BUSB --> BLEED
-    BUSA --> BUCK --> ESP
-    ESP <-->|SDA/SCL| ADC
-    ESP <-->|SDA/SCL| IOX1
-    ESP <-->|SDA/SCL| IOX2
-
-    BUSA --> FCH1["FCH1 channel fuse/PPTC<br/>matched to 2.5 A fault ceiling"] --> DRV1["U1 Pololu 4035 DRV8874 carrier<br/>2.1 A continuous; 2.5 A limit"] --> TRK1["JTRK1 track 1"]
-    BUSA --> FCH2["FCH2 channel fuse/PPTC<br/>matched to 2.5 A fault ceiling"] --> DRV2["U2 Pololu 4035 DRV8874 carrier"] --> TRK2["JTRK2 track 2"]
-    BUSB --> FCH3["FCH3 channel fuse/PPTC<br/>matched to 2.5 A fault ceiling"] --> DRV3["U3 Pololu 4035 DRV8874 carrier"] --> TRK3["JTRK3 track 3"]
-    BUSB --> FCH4["FCH4 channel fuse/PPTC<br/>matched to 2.5 A fault ceiling"] --> DRV4["U4 Pololu 4035 DRV8874 carrier"] --> TRK4["JTRK4 track 4"]
-
-    ESP -->|IN1/IN2 PWM| DRV1
-    ESP -->|IN1/IN2 PWM| DRV2
-    ESP -->|IN1/IN2 PWM| DRV3
-    ESP -->|IN1/IN2 PWM| DRV4
-    IOX1 -->|nSLEEP| DRV1
-    IOX1 -->|nSLEEP| DRV2
-    IOX1 -->|nSLEEP| DRV3
-    IOX1 -->|nSLEEP| DRV4
-    DRV1 -->|nFAULT| IOX1
-    DRV2 -->|nFAULT| IOX1
-    DRV3 -->|nFAULT| IOX1
-    DRV4 -->|nFAULT| IOX1
-    DRV1 -->|IPROPI| ADC
-    DRV2 -->|IPROPI| ADC
-    DRV3 -->|IPROPI| ADC
-    DRV4 -->|IPROPI| ADC
+    T1 --> FSEC --> SWPWR --> INRUSH --> BR1 --> VM
+    VM --> CBUS
+    VM --> TVS
+    VM --> BUCK --> ESP
+    VM --> DRV
+    ESP <-->|local Wi-Fi HTTP/WebSocket| UI
+    ESP -->|PWM + direction| DRV
+    ESP --> GATE
+    ESTOP --> GATE
+    FAST --> GATE
+    GATE --> DRV
+    DRV --> TRACK
+    DRV -->|fault/current| FAST
+    DRV -->|sense/fault telemetry| ADC --> ESP
 ```
 
-## Centre-Biased Throttle Inputs
+## Electrical Behaviour
 
-Each channel uses one 10 kOhm linear centre-detent potentiometer wired as a 3.3 V divider. The centre detent is calibrated in firmware as stop. Anti-clockwise is reverse; clockwise is forward.
+### Off/Safe State
+
+Off is the default state after boot, reset, brownout, watchdog timeout, invalid configuration, detected fault, Wi-Fi setup mode, or user emergency stop.
+
+In off state:
+
+- the H-bridge enable gate is deasserted;
+- PWM outputs are forced inactive;
+- driver sleep/enable is held disabled where supported;
+- the PWA shows `Track Off`;
+- re-enable requires a deliberate user action after diagnostics are clear.
+
+### DC Run State
+
+DC run state behaves like a conventional analogue controller, but implemented with a protected H-bridge.
 
 ```text
-3.3 V ---- RVx end A
-             |
-             < 10 kOhm linear centre-detent potentiometer
-             |
-GND   ---- RVx end B
-
-RVx wiper ---- 1 kOhm ---- ESP32 ADC1 pin
-                         |
-                       100 nF
-                         |
-                        GND
+speed command -> profile limit -> ramp generator -> duty cap -> H-bridge PWM
+direction command -> ramp to zero -> settle delay -> polarity change -> ramp up
+current sense -> stall/short supervision -> fault latch if unsafe
 ```
 
-Suggested ADC1 pin allocation:
-
-| Channel | Potentiometer | ESP32 ADC1 pin | Function |
-| --- | --- | --- | --- |
-| 1 | RV1 | GPIO32 | Reverse/stop/forward speed demand |
-| 2 | RV2 | GPIO33 | Reverse/stop/forward speed demand |
-| 3 | RV3 | GPIO34 | Reverse/stop/forward speed demand |
-| 4 | RV4 | GPIO35 | Reverse/stop/forward speed demand |
-
-GPIO34 and GPIO35 are input-only, which is fine for analogue throttle inputs.
-
-Firmware mapping:
+The rectified transformer bus may be higher than nominal 12 V after smoothing, especially at light load. Firmware must therefore cap duty cycle from measured bus voltage:
 
 ```text
-0.00 V to 1.45 V  = reverse, scaled by distance from centre
-1.45 V to 1.85 V  = stop deadband
-1.85 V to 3.30 V  = forward, scaled by distance from centre
+dc_max_duty = target_effective_track_voltage / measured_vm_bus
 ```
 
-The exact centre voltage must be measured and stored per channel because real potentiometers have tolerance.
+For a 12 V effective target and an 18 V measured bus, the first duty cap is about 67 percent before locomotive-specific limits reduce it further.
 
-Noise and arbitration requirements:
+### Fault-Latched State
 
-- Keep potentiometer wiring short, or use paired signal/ground wiring if the front panel is remote from the PCB.
-- Route potentiometer wiring away from H-bridge outputs, transformer wiring, and track wiring.
-- The 1 kOhm / 100 nF network provides input protection and analogue low-pass filtering at the ESP32 ADC pin.
-- Firmware should oversample or median-filter ADC readings, then apply light smoothing.
-- A centre stop deadband handles normal control feel. A wider takeover threshold handles control arbitration, so PWA-selected values are not overruled by ADC jitter or by a physical knob that has not been deliberately moved.
+Any over-current, driver fault, thermal warning, brownout, watchdog failure, or emergency stop should move the controller into a latched fault or safe-off state.
 
-## Debounced Channel Enable Switches
-
-Each channel has a maintained physical on/off switch. These switches are safety gates rather than throttle sources: off forces stop, on allows the last meaningful PWA or physical throttle command to continue after debounce and safety checks.
-
-Recommended fail-safe active-low wiring for each channel switch:
+Fault recovery flow:
 
 ```text
-3.3 V ---- 10 kOhm ---- MCP23017 input
-                            |
-                          100 nF
-                            |
-                           GND
-
-MCP23017 input ---- switch ---- GND
+fault detected
+    -> hardware or driver disables output
+    -> ESP32 records fault source
+    -> PWA and panel LEDs show fault
+    -> user removes cause
+    -> user acknowledges reset
+    -> ESP32 verifies current near zero and driver fault clear
+    -> controller returns to off/safe
+    -> user may deliberately re-enable track
 ```
 
-With this arrangement, switch closed reads low and means channel enabled; switch open reads high and means channel disabled. A broken switch wire therefore tends toward disabled rather than enabled. Firmware should invert the logic, require a stable input for about 25 ms to 50 ms, and treat any invalid or rapidly changing switch state as disabled.
+Primary short-circuit handling must not depend on Wi-Fi, service-worker state, JavaScript, or slow telemetry tasks.
 
-If bench testing shows false switching from long panel wiring or motor noise, add one or more of the following before committing the PCB:
-
-- Schmitt-trigger buffering between the RC switch node and the MCP23017 input.
-- Twisted signal/ground pairs or shielded panel cable for switch and potentiometer wiring.
-- Ferrite beads or common-mode suppression on panel harnesses.
-- Separate panel ground return joined at the logic star point rather than sharing track-current return wiring.
-
-## One Track Channel
-
-Repeat this block four times.
+## ESP32 Logic Flow
 
 ```text
-VM bus + ---- FCHx ---- protected H-bridge VM
-GND bus ------------+- protected H-bridge GND
-                   |
-                  star ground return
+boot
+    -> configure all output GPIO safe/inactive
+    -> hold hardware gate disabled
+    -> start watchdog and brownout handling
+    -> read persisted configuration
+    -> validate limits and Wi-Fi settings
+    -> start Wi-Fi/AP provisioning as needed
+    -> serve PWA app shell and API
+    -> enter controller loop
 
-ESP32 GPIO IN1x ---- 220R ---- H-bridge IN1 / PWM
-ESP32 GPIO IN2x ---- 220R ---- H-bridge IN2 / DIR
-MCP23017 GPIO SLPx ---- 220R ---- H-bridge enable / nSLEEP
-H-bridge enable/nSLEEP also has a pull-down so outputs stay disabled during ESP32 boot.
-
-H-bridge nFAULT ---- 10k pull-up to 3.3 V ---- MCP23017 GPIO fault input
-
-H-bridge current-sense output ---- 1k ---- ADS1015/ADS1115 Ax
-                         |
-                       1-10 nF
-                         |
-                        GND
-
-H-bridge current-limit setting ---- fixed resistor / trimmer / module configuration
-                                    Set current regulation from the chosen driver datasheet.
-
-H-bridge OUT1 ---- JTRKx rail A
-H-bridge OUT2 ---- JTRKx rail B
-
-Local at H-bridge:
-VM to GND: 470-1000 uF electrolytic, 50 V
-VM to GND: 100 nF ceramic, close to pins
+controller loop
+    -> sample emergency stop, track enable, fault latch
+    -> sample current, VM bus voltage, temperature if fitted
+    -> process PWA/API commands
+    -> update authoritative state
+    -> run DC output task
+    -> publish telemetry to PWA
 ```
 
-Bare motor-driver ICs are excluded because their surface-mount packages and thermal pads require a designed PCB. The selected Pololu `4035` DRV8874 carrier is acceptable for veroboard assembly as a complete mounted module. Its approximately 2.1 A uncooled continuous carrier capability is distinct from the configured 2.5 A active current limit. The latter is a short-duration stall/fault ceiling, not a continuous rating. Use M5Stack `A092` only for a reduced 1.5 A build. Alternatives and their limitations are ranked in the component list.
-
-## Recommended Standard Operating Envelope
-
-The standard educational build should be designed around:
+## DC Output Task
 
 ```text
-4 independent channels
-1 old or unknown locomotive per channel by default
-up to 2 measured low-current modern locomotives per channel as an exception
-2.5 A maximum electronic current limit per channel
-1.5 A initial default channel limit until measurements are complete
-1 x 120 VA, 2 x 12 V toroidal transformer
-one isolated secondary per two channels
-per-secondary rectification/smoothing plus per-channel fusing, driver, and track terminals
+if not armed:
+    target duty = 0
+    actual duty = ramp toward 0
+    driver disabled when duty reaches 0
+else:
+    read requested speed/direction
+    apply profile limits
+    apply bus-voltage duty cap
+    if direction changed:
+        ramp actual duty to zero
+        wait settle delay
+        change H-bridge polarity
+    ramp actual duty toward target
+    update PWM peripheral
+    monitor current and fault line
 ```
 
-This gives children up to four independently controllable moving groups while keeping short-circuit energy within the intended standard-current design. If two locomotives are placed on one channel, the PWA should require that channel to be marked as `multi-loco`, should show that both locomotives will share the same movement, and should apply a conservative ramp/current profile.
+The direction-change rule is deliberately conservative. A locomotive should not be commanded from forward to reverse without first passing through zero output and a short settle interval.
 
-## Suggested ESP32 Pin Map
-
-This pin map avoids ADC2 for analogue controls and avoids common boot-strapping pins for outputs where practical. Confirm against the exact DevKit v1 board silkscreen before wiring.
-
-| Function | ESP32 GPIO |
-| --- | --- |
-| Throttle 1 ADC | GPIO32 |
-| Throttle 2 ADC | GPIO33 |
-| Throttle 3 ADC | GPIO34 |
-| Throttle 4 ADC | GPIO35 |
-| I2C SDA to ADS1015/ADS1115 | GPIO21 |
-| I2C SCL to ADS1015/ADS1115 | GPIO22 |
-| Channel 1 IN1 | GPIO16 |
-| Channel 1 IN2 | GPIO17 |
-| Channel 2 IN1 | GPIO18 |
-| Channel 2 IN2 | GPIO19 |
-| Channel 3 IN1 | GPIO23 |
-| Channel 3 IN2 | GPIO25 |
-| Channel 4 IN1 | GPIO26 |
-| Channel 4 IN2 | GPIO27 |
-| MCP23017 interrupt, optional | GPIO36 with external pull-up |
-
-MCP23017 suggested allocation:
-
-IOX1 handles driver control and high-priority channel status.
-
-| Function | MCP23017 pin group |
-| --- | --- |
-| Channel 1-4 nSLEEP | GPA0-GPA3 |
-| Channel 1-4 nFAULT | GPA4-GPA7 |
-| Channel 1-4 on/enabled LEDs | GPB0-GPB3 |
-| Channel 1-4 fault LEDs or buffered fault indicators | GPB4-GPB7 |
-
-IOX2 handles front-panel switch inputs and general status.
-
-| Function | MCP23017 pin group |
-| --- | --- |
-| Channel 1-4 enable switches | GPA0-GPA3 |
-| Emergency stop release/re-arm input | GPA4 |
-| Master track enable | GPA5 |
-| Wi-Fi setup | GPA6 |
-| Spare guarded/service input | GPA7 |
-| Wi-Fi ready/setup status LED | GPB0 |
-| Logic/app status LEDs or future indicators | GPB1-GPB7 |
-
-Use hardware pull-downs on every H-bridge `nSLEEP` line so all drivers remain disabled while the ESP32 and I/O expander boot.
-
-Channel fault LEDs should be driven from the corresponding `nFAULT` signals through suitable buffering or LED-resistor circuits, while those same fault lines are read by `GPA4-GPA7`.
-
-The power LED does not need a GPIO pin. Wire it from the regulated 5 V or 3.3 V logic rail through a calculated resistor so it indicates that the controller electronics are powered. If a separate VM bus indicator is fitted, use a resistor sized for the worst-case rectified bus voltage and power dissipation.
-
-The Wi-Fi setup pushbutton and Wi-Fi ready LED fit on IOX2. The four channel on/enabled LEDs fit on IOX1. This keeps the requested indicators and setup control within the existing two-MCP23017 core design.
-
-## Physical Power Switch And Surge Control
-
-Use the main physical power switch on the isolated low-voltage AC secondary, before the bridge rectifier and bulk capacitors:
+## PWA Control Flow
 
 ```text
-certified isolated 12 V AC secondary
-    |
-    v
-F0 low-voltage fuse, close to entry connector
-    |
-    v
-SWMAIN DPST switch, breaks both secondary conductors
-    |
-    v
-NTC1 or pre-charge inrush limiter
-    |
-    v
-BR1 bridge rectifier
-    |
-    v
-VM bus bulk capacitors, TVS clamp, bleed resistor
+load app shell from ESP32
+    -> connect websocket/local API
+    -> request authoritative state
+    -> render track power, speed, direction, current, voltage, faults
+    -> user sends speed/direction/stop commands
+    -> UI marks command pending until ESP32 confirms applied state
+    -> if connection drops, show stale state and offer local reconnect
 ```
 
-Reasons for this order:
+The browser must not be trusted as the safety controller. It should be a responsive control surface over an ESP32-owned state machine.
 
-- The fuse protects the internal low-voltage wiring and switch feed.
-- Switching the isolated AC secondary keeps mains outside the educational controller and is easier on contacts than switching the DC bus.
-- The inrush limiter sits after the switch so the bulk capacitors charge through it at every cold turn-on.
-- The TVS remains on the rectified VM bus where it can clamp motor and wiring transients close to the drivers.
-- The bleed resistor discharges the bulk capacitors after switch-off.
+## DCC Rejection Note
 
-If bench testing shows turn-off contact arcing or resets caused by switching noise, add a suitably rated RC snubber or bidirectional low-voltage TVS/MOV across the switched isolated AC input, selected from manufacturer data for the measured transformer and load.
+DCC planning has been removed because it would require deterministic packet timing, booster-grade short handling, decoder roster semantics, and likely programming-track support while the ESP32 is also handling Wi-Fi and PWA service. That is too much risk and scope for the intended educational DC controller.
 
-## Control Logic
+Do not include:
 
-The ESP32 should treat every channel as a state machine:
+- DCC packet generation;
+- DCC programming output;
+- RailCom;
+- DCC booster districts;
+- DCC mode switching;
+- decoder roster/function UI.
+
+## Similarities And Differences From The Earlier Design
+
+| Area | Earlier RailwayController design | New simplified DC design |
+| --- | --- | --- |
+| Reused parts | ESP32, transformer, buck regulators plus many analogue four-channel assumptions | Only ESP32 WROOM DevKit 1, AC toroidal transformer, and buck converters are guaranteed retained |
+| Main purpose | Four independent analogue DC/PWM channels | One robust DC output first, with later replication possible |
+| Control model | Physical centre-biased throttles plus PWA arbitration | PWA-first throttle with optional physical safety controls |
+| Track output | Variable-duty H-bridge motor drive per channel | Variable-duty H-bridge motor drive for one validated output |
+| Timing burden | PWM timing is forgiving and mostly handled by LEDC | Same; no DCC packet timing burden |
+| Locomotive compatibility | DC locomotives by default | DC locomotives only |
+| Safety risk | Short/stall protection per DC channel | One protection chain can be fully proven before adding more channels |
+| Scaling | Four DC channels from two transformer secondaries | Start with one output; add channels only after validation |
+| Software complexity | Throttle profiles, ramps, physical/PWA arbitration | PWA throttle, ramps, profiles, telemetry, and fault handling; no DCC roster or packet logic |
+
+## Feasibility Analysis
+
+The simplified DC concept is feasible and much better matched to the ESP32/PWA constraints.
+
+The strongest feasibility points are:
+
+- an ESP32 can host a local PWA and maintain an authoritative DC control state machine;
+- ESP32 PWM peripherals can generate stable motor PWM while Wi-Fi is active;
+- protected H-bridge motor drivers are designed for reversible brushed-DC loads;
+- the retained transformer and buck converters can remain useful if measured voltage/current/thermal limits fit the output stage;
+- short-circuit handling can be made hardware-backed without DCC booster complexity.
+
+The hardest remaining parts are:
+
+- selecting a driver that survives real locomotive stalls and dirty-track shorts;
+- validating current limits and thermal rise inside the enclosure;
+- suppressing motor EMI enough to keep ESP32, ADC, and Wi-Fi stable;
+- ensuring boot/reset/brownout states never energise the rails;
+- making PWA disconnect/reconnect behaviour unambiguous.
+
+Recommended feasibility verdict:
 
 ```text
-load saved channel profile, or Fairly Old OO Motor default
-apply profile frequency, duty cap, current limit, and ramp settings
-read debounced channel enable switch
-read filtered throttle ADC
-calibrate centre and apply stop deadband
-read PWA command stream
-if PWA profile command changed:
-    validate profile against safe bounds
-    save profile only after deliberate user action
-    apply new PWM frequency/ramp/current settings at safe transition point
-if PWA speed/direction command changed:
-    active_source = pwa
-    physical_baseline = current filtered throttle value
-    commanded direction/speed = PWA value
-if active_source == pwa and physical throttle moves beyond takeover threshold:
-    active_source = physical
-if active_source == physical:
-    commanded direction/speed = filtered physical throttle value
-if channel enable switch is off:
-    commanded speed = zero
-    channel output disabled
-if direction changes:
-    ramp PWM to zero
-    wait motor settle delay
-    change H-bridge direction
-    ramp to requested speed
-if nFAULT active or current exceeds threshold:
-    set channel PWM to zero
-    assert nSLEEP if required
-    latch fault until user acknowledges
+Single-output ESP32/PWA DC prototype: feasible.
+Reliable public educational DC build: feasible after bench validation.
+Four-output DC controller: feasible later if the proven channel is replicated carefully.
+DCC-capable controller: removed from scope for this project phase.
 ```
 
-Hardware current limiting must be set at the driver. Firmware current telemetry is secondary supervision and user feedback, not the primary safety mechanism.
+## Bench Validation Checklist
 
-The source-arbitration rule is deliberately simple: the most recent meaningful PWA or physical throttle action persists. Physical potentiometer noise below the takeover threshold is ignored for authority changes, so a software-selected speed is not immediately overruled by a nearby knob position. Emergency stop, channel switch off, detected faults, brownout, and watchdog failure override this rule.
-
-Expose these values in serial diagnostics and the PWA engineering/status view during bench development:
-
-- raw ADC value
-- filtered ADC value
-- calibrated centre value
-- current active source
-- selected locomotive/PWM profile
-- selected acceleration profile
-- physical takeover threshold
-- last takeover reason
-- debounced channel switch state
-- commanded duty and actual ramped duty
-- PWM frequency
-- acceleration/deceleration ramp target
-- H-bridge `nFAULT`
-- measured current feedback
-- measured VM bus voltage
-
-Before PCB commitment, test at least these physical/software edge cases:
-
-- PWA sets a nonzero speed while the physical pot is near a different value; pot noise must not retake authority.
-- Physical pot is deliberately moved after PWA control; physical control must retake authority only after the takeover threshold is crossed for several consecutive samples.
-- Channel switch bounces during ON/OFF; only one debounced state transition should be accepted.
-- Channel switch OFF forces stop even if PWA and pot both command speed.
-- Channel switch ON resumes only through ramping and safety checks.
-- Emergency stop activation is immediate; release/re-arm is deliberate and debounced.
-- ESP32 reset, I2C expander reset, firmware upload, Wi-Fi reconnect, and brownout leave every H-bridge disabled.
-- Initial power-up with no saved settings loads the `Fairly Old OO Motor` profile for all four channels.
-- PWM frequency, duty cap, start duty, current limit, and acceleration/deceleration curves are checked separately for older open-frame motors, modern can motors, and any coreless motors.
-- Profile changes from the PWA are applied at a safe transition point and do not bypass direction-change, ramping, current-limit, or fault rules.
-
-## Notes Before Schematic Capture
-
-- Validate the selected Pololu `4035` carriers before treating this diagram as build-ready: set and measure the 2.5 A active current ceiling, confirm current-sense and fault voltage levels, and test sustained current and temperature in the final enclosure.
-- Use stripboard only for logic and low-current distribution. Use separately supported heavy-gauge wires, fuses, terminal blocks, and star points for rectifier, bulk-capacitor, driver-supply, and track-current paths.
-- TVS part number must be selected after measuring the actual no-load VM bus from the chosen transformer.
-- If using an internal mains transformer, separate mains and SELV wiring physically and mechanically. Do not route mains on the controller PCB.
-- Do not prototype the track-power path on solderless breadboard.
-- Test each channel first with a current-limited bench supply and dummy load before connecting a locomotive.
+- Measure transformer secondary voltage at no-load and under expected load.
+- Measure rectified VM bus voltage, ripple, inrush, and capacitor discharge time.
+- Verify buck converters at worst bus voltage and worst logic current.
+- Scope DC PWM output with dummy loads before track testing.
+- Test H-bridge shutdown on hard short at the terminals.
+- Confirm hardware trip remains effective if ESP32 firmware is paused or rebooting.
+- Confirm boot, reset, brownout, Wi-Fi loss, and PWA reload leave output safe.
+- Test known analogue locomotives one at a time before raising current limits.
+- Measure running, startup, and stall current for each locomotive profile.
