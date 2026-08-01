@@ -19,6 +19,7 @@ The goal is to make a locally hosted, installable PWA that controls a convention
 The controller should provide:
 
 - variable speed and direction for analogue DC locomotives;
+- an 18-20 V unloaded motor bus for headroom, with normal track output capped to about 12 V effective by measured-bus PWM limiting;
 - safe stop, ramping, current limiting, and short-circuit handling;
 - visible power, Wi-Fi, track enabled, and fault status;
 - a local web app that works on phone, tablet, and desktop without cloud services;
@@ -101,6 +102,8 @@ Track current
 
 The H-bridge is the central engineering choice. It should be a protected brushed-DC motor driver or carrier with current feedback, fault output, thermal shutdown, and enough current margin for the intended OO-gauge locomotives.
 
+The motor-power design target is an unloaded rectified bus of about 18-20 V DC, not an uncontrolled 18-20 V track output. Firmware should measure the bus and cap PWM so the normal profile delivers about 12 V effective at full throttle. A separate old-locomotive profile may permit a modest higher effective cap only with stricter current, thermal, and ramp limits.
+
 ## Proposed Software Flow
 
 ```text
@@ -115,7 +118,7 @@ boot
 PWA command
     -> validate requested speed/direction
     -> apply locomotive profile limits
-    -> apply measured-bus duty cap
+    -> apply measured-bus duty cap, normally 12 V effective maximum
     -> update authoritative ESP32 state
     -> ramp actual PWM toward target
     -> confirm state back to browser
@@ -162,6 +165,7 @@ The highest-risk areas are now manageable: motor-driver selection, current limit
 
 - Define the one-output DC architecture.
 - Select protected H-bridge candidates.
+- Confirm all power-path parts tolerate the 18-20 V unloaded bus plus motor transients.
 - Define current-trip and output-enable hardware.
 - Define PWA command/state model.
 - Build a software state-machine model before committing to hardware.
@@ -186,13 +190,13 @@ The highest-risk areas are now manageable: motor-driver selection, current limit
 - Validate buck converters.
 - Test H-bridge with dummy loads.
 - Verify current limiting and short-circuit shutdown.
-- Scope PWM output before connecting locomotives.
+- Scope PWM output and verify the 12 V effective duty cap before connecting locomotives.
 
 ### Phase 5: Railway Testing
 
 - Test DC mode with known analogue locomotives.
 - Measure running, startup, and stall current.
-- Tune PWM frequency, duty caps, ramps, and current limits.
+- Tune PWM frequency, duty caps, ramps, current limits, and any old-locomotive profile.
 - Validate derailment, short, Wi-Fi dropout, restart, and emergency-stop behaviour.
 
 ### Phase 6: Documentation And Release

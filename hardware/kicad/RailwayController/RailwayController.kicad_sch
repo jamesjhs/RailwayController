@@ -33,7 +33,7 @@
 		)
 		(uuid "81acd8bf-6c35-4068-adfc-07e6ac8075f0")
 	)
-	(text "RailwayController KiCad scaffold\\nStandard build: four independent 2.5 A max channels.\\nThis file captures sheet hierarchy and named interfaces only; symbols and footprints remain to be selected."
+	(text "RailwayController KiCad scaffold\\nStandard build: four independent 2.5 A max channels.\\nMotor bus target: 18-20 V DC unloaded, with normal track output capped to about 12 V effective.\\nThis file captures sheet hierarchy and named interfaces only; symbols and footprints remain to be selected."
 		(exclude_from_sim no)
 		(at 15 12 0)
 		(effects

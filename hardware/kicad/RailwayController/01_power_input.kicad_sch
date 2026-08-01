@@ -13,7 +13,7 @@
     (effects (font (size 1.15 1.15)) (justify left))
     (uuid 2bc127f2-ae2b-4b51-8e6c-8a37718e421a)
   )
-  (text "Use exact fuse, TVS, bridge, inrush, and capacitor values only after datasheet calculations and bench measurements."
+  (text "Design each rectified motor bus for about 18-20 V DC unloaded; select fuse, TVS, bridge, inrush, and capacitor values from datasheets and bench measurements."
     (at 15.00 34.00 0)
     (effects (font (size 1.15 1.15)) (justify left))
     (uuid 2e750b58-34b8-4649-ae11-0cea79159529)

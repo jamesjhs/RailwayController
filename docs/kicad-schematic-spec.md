@@ -4,6 +4,8 @@ This document translates the current RailwayController component flow into a KiC
 
 The standard build is four independent channels at `2.5 A` maximum per channel. One old or unknown locomotive per channel is the normal rule. Up to two measured low-current modern locomotives may share one channel only when their combined current remains safely below the configured channel limit.
 
+The motor-power target is an unloaded rectified bus of about `18-20 V DC`, with firmware capping the normal track output to about `12 V` effective using measured-bus PWM limiting. Any old-locomotive profile that exceeds the normal cap must be separately configured and protected by tighter current, thermal, and ramp limits.
+
 This is a schematic-capture specification, not a certified final circuit. Before PCB layout, calculate and verify current-limit values, current-sense scaling, TVS selection, fuse selection, switch ratings, thermal paths, creepage/clearance, and wire gauges against the exact manufacturer datasheets and bench measurements.
 
 ## Sheet Hierarchy
@@ -56,8 +58,8 @@ Channel-pattern nets:
 
 | Pattern | Example | Purpose |
 | --- | --- | --- |
-| `AC_SEC_A1` / `AC_SEC_A2` | `AC_SEC_A1` | First isolated 12 V secondary from the 2 x 12 V toroidal transformer |
-| `AC_SEC_B1` / `AC_SEC_B2` | `AC_SEC_B1` | Second isolated 12 V secondary from the 2 x 12 V toroidal transformer |
+| `AC_SEC_A1` / `AC_SEC_A2` | `AC_SEC_A1` | First isolated 12 V secondary from the 2 x 12 V toroidal transformer, expected to produce about 18-20 V DC unloaded after rectification/smoothing |
+| `AC_SEC_B1` / `AC_SEC_B2` | `AC_SEC_B1` | Second isolated 12 V secondary from the 2 x 12 V toroidal transformer, expected to produce about 18-20 V DC unloaded after rectification/smoothing |
 | `VM_BUS_A` / `PGND_BUS_A` | `VM_BUS_A` | Rectified motor bus for channels 1-2 |
 | `VM_BUS_B` / `PGND_BUS_B` | `VM_BUS_B` | Rectified motor bus for channels 3-4 |
 | `VM_CHx` | `VM_CH1` | Per-channel fused motor bus branch |
@@ -101,7 +103,7 @@ Use touch-safe, strain-relieved connectors for `JAC1`, `JAC2`, and `JTRKx`. Logi
 
 ## Power Input Sheet
 
-Default off-the-shelf build: one 120 VA, 2 x 12 V toroidal transformer feeds two protected DC buses. Secondary A feeds channels 1-2; secondary B feeds channels 3-4.
+Default off-the-shelf build: one 120 VA, 2 x 12 V toroidal transformer feeds two protected DC buses. Secondary A feeds channels 1-2; secondary B feeds channels 3-4. After rectification and smoothing, each bus should be measured and treated as an approximately 18-20 V unloaded motor bus; normal firmware output remains capped to about 12 V effective at the rails.
 
 | Reference pattern | Component | Connection |
 | --- | --- | --- |
@@ -122,7 +124,7 @@ Default off-the-shelf build: one 120 VA, 2 x 12 V toroidal transformer feeds two
 
 | Reference | Component | Connection |
 | --- | --- | --- |
-| `REG5V` | 5 V buck regulator, at least 1 A | Input from selected validated VM source or separate logic supply; output to `+5V_LOGIC`; return to `GND_LOGIC` |
+| `REG5V` | 5 V buck regulator, at least 1 A | Input from selected validated VM source or separate logic supply; input rating must exceed worst-case no-load bus plus transients; output to `+5V_LOGIC`; return to `GND_LOGIC` |
 | `C5VIN` | Buck input capacitor | Per regulator datasheet |
 | `C5VOUT` | Buck output capacitor | Per regulator datasheet |
 | `LED5V` | Logic power LED | `+5V_LOGIC` or `+3V3` through calculated resistor and LED to `GND_LOGIC` |
@@ -383,6 +385,8 @@ For `DRV8876`, capture the symbol using the TI-recommended application circuit f
 - Every `VM_CHx` path has per-channel fuse/protection before the H-bridge.
 - Every track output uses a rated connector and has no solderless-breadboard path.
 - VM bus capacitor voltage rating is at least `50 V`.
+- H-bridge drivers, buck input paths, ADC dividers, and TVS clamps are selected for an 18-20 V unloaded bus plus credible motor transients.
+- Firmware notes include measured-bus PWM limiting to about 12 V effective for the normal profile.
 - Low-voltage AC and track-power connectors cannot be confused with panel logic connectors.
 - Optional LM317/LM337 circuits are marked `DNP` unless required by a tested auxiliary function.
 

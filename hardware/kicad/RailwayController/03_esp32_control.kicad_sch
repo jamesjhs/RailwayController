@@ -13,7 +13,7 @@
     (effects (font (size 1.15 1.15)) (justify left))
     (uuid 375da340-37e9-4352-86f7-a379f25432da)
   )
-  (text "GPIO map: SDA GPIO21, SCL GPIO22, throttles GPIO32-35, PWM pairs GPIO16/17, 18/19, 23/25, 26/27."
+  (text "GPIO map: SDA GPIO21, SCL GPIO22, throttles GPIO32-35, PWM pairs GPIO16/17, 18/19, 23/25, 26/27. Firmware caps normal output to about 12 V effective from measured bus voltage."
     (at 15.00 34.00 0)
     (effects (font (size 1.15 1.15)) (justify left))
     (uuid d6cb0de3-e951-42df-a6ba-86740021e6eb)

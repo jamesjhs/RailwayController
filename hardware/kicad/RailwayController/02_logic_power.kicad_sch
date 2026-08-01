@@ -13,7 +13,7 @@
     (effects (font (size 1.15 1.15)) (justify left))
     (uuid 0cebde1e-0b4d-49c7-a7dc-9e7a528d2b72)
   )
-  (text "Choose either ESP32 VIN/5V input or direct +3V3 supply; do not allow accidental backfeeding."
+  (text "Buck input rating must exceed worst-case motor bus plus transients. Choose either ESP32 VIN/5V input or direct +3V3 supply; do not allow accidental backfeeding."
     (at 15.00 34.00 0)
     (effects (font (size 1.15 1.15)) (justify left))
     (uuid be264bdc-63a1-42d6-ab21-a5d18db7ce5b)

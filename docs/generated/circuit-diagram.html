@@ -9,7 +9,7 @@ flowchart LR
     SWPWR[&quot;Low-voltage power switch&quot;]
     INRUSH[&quot;Inrush limiter / pre-charge&quot;]
     BR1[&quot;Bridge rectifier&quot;]
-    VM[&quot;VM DC bus&lt;br/&gt;measured from transformer&quot;]
+    VM[&quot;VM DC bus&lt;br/&gt;18-20 V unloaded target&quot;]
     CBUS[&quot;Bulk capacitor bank&lt;br/&gt;plus HF bypass&quot;]
     TVS[&quot;TVS clamp and bleed resistor&quot;]
     BUCK[&quot;Existing buck converters&lt;br/&gt;5 V / 3.3 V logic&quot;]
@@ -58,6 +58,7 @@ current sense -&gt; stall/short supervision -&gt; fault latch if unsafe
 dc_max_duty = target_effective_track_voltage / measured_vm_bus
 </code></pre>
 <p>For a 12 V effective target and an 18 V measured bus, the first duty cap is about 67 percent before locomotive-specific limits reduce it further.</p>
+<p>The design target is therefore an 18-20 V unloaded motor bus for load headroom, with the normal profile capped to about 12 V effective at the rails. A deliberately selected old-locomotive profile may allow a modestly higher effective cap, but only with lower acceleration, active current limiting, thermal supervision, and clear UI indication.</p>
 <h3>Fault-Latched State</h3>
 <p>Any over-current, driver fault, thermal warning, brownout, watchdog failure, or emergency stop should move the controller into a latched fault or safe-off state.</p>
 <p>Fault recovery flow:</p>
@@ -102,7 +103,7 @@ if not armed:
 else:
     read requested speed/direction
     apply profile limits
-    apply bus-voltage duty cap
+    apply bus-voltage duty cap, normally about 12 V effective
     if direction changed:
         ramp actual duty to zero
         wait settle delay

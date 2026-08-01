@@ -13,7 +13,7 @@ flowchart LR
     SWPWR["Low-voltage power switch"]
     INRUSH["Inrush limiter / pre-charge"]
     BR1["Bridge rectifier"]
-    VM["VM DC bus<br/>measured from transformer"]
+    VM["VM DC bus<br/>18-20 V unloaded target"]
     CBUS["Bulk capacitor bank<br/>plus HF bypass"]
     TVS["TVS clamp and bleed resistor"]
     BUCK["Existing buck converters<br/>5 V / 3.3 V logic"]
@@ -74,6 +74,8 @@ dc_max_duty = target_effective_track_voltage / measured_vm_bus
 
 For a 12 V effective target and an 18 V measured bus, the first duty cap is about 67 percent before locomotive-specific limits reduce it further.
 
+The design target is therefore an 18-20 V unloaded motor bus for load headroom, with the normal profile capped to about 12 V effective at the rails. A deliberately selected old-locomotive profile may allow a modestly higher effective cap, but only with lower acceleration, active current limiting, thermal supervision, and clear UI indication.
+
 ### Fault-Latched State
 
 Any over-current, driver fault, thermal warning, brownout, watchdog failure, or emergency stop should move the controller into a latched fault or safe-off state.
@@ -126,7 +128,7 @@ if not armed:
 else:
     read requested speed/direction
     apply profile limits
-    apply bus-voltage duty cap
+    apply bus-voltage duty cap, normally about 12 V effective
     if direction changed:
         ramp actual duty to zero
         wait settle delay
@@ -189,6 +191,7 @@ The strongest feasibility points are:
 - ESP32 PWM peripherals can generate stable motor PWM while Wi-Fi is active;
 - protected H-bridge motor drivers are designed for reversible brushed-DC loads;
 - the retained transformer and buck converters can remain useful if measured voltage/current/thermal limits fit the output stage;
+- an 18-20 V unloaded motor bus gives older OO-gauge locomotives more load headroom while PWM caps protect normal 12 V running;
 - short-circuit handling can be made hardware-backed without DCC booster complexity.
 
 The hardest remaining parts are:
@@ -211,11 +214,12 @@ DCC-capable controller: removed from scope for this project phase.
 ## Bench Validation Checklist
 
 - Measure transformer secondary voltage at no-load and under expected load.
-- Measure rectified VM bus voltage, ripple, inrush, and capacitor discharge time.
-- Verify buck converters at worst bus voltage and worst logic current.
-- Scope DC PWM output with dummy loads before track testing.
+- Measure rectified VM bus voltage, ripple, inrush, and capacitor discharge time; target about 18-20 V unloaded.
+- Verify buck converters at worst bus voltage, motor transient margin, and worst logic current.
+- Scope DC PWM output with dummy loads before track testing, including the 12 V effective normal cap.
 - Test H-bridge shutdown on hard short at the terminals.
 - Confirm hardware trip remains effective if ESP32 firmware is paused or rebooting.
 - Confirm boot, reset, brownout, Wi-Fi loss, and PWA reload leave output safe.
 - Test known analogue locomotives one at a time before raising current limits.
 - Measure running, startup, and stall current for each locomotive profile.
+- Validate any old-locomotive profile separately, with stricter current and thermal limits than the normal profile.

@@ -145,6 +145,7 @@ def root():
     body = text_block(
         "RailwayController KiCad scaffold\\n"
         "Standard build: four independent 2.5 A max channels.\\n"
+        "Motor bus target: 18-20 V DC unloaded, with normal track output capped to about 12 V effective.\\n"
         "This file captures sheet hierarchy and named interfaces only; symbols and footprints remain to be selected.",
         15,
         12,
@@ -312,7 +313,7 @@ def main():
             + [(f"PGND_CH{i}", "passive") for i in range(1, 5)],
             [
                 "Capture four isolated 12 V AC inputs with FACx fusing, SWMAIN low-voltage switching, NTC/pre-charge, BRx rectifiers, CBULKx, TVSx, RBLEEDx, and optional LEDVMx.",
-                "Use exact fuse, TVS, bridge, inrush, and capacitor values only after datasheet calculations and bench measurements.",
+                "Design each rectified motor bus for about 18-20 V DC unloaded; select fuse, TVS, bridge, inrush, and capacitor values from datasheets and bench measurements.",
             ],
         ),
     )
@@ -324,7 +325,7 @@ def main():
             [("VM_CH1", "input"), ("PGND_CH1", "passive"), ("+5V_LOGIC", "output"), ("+3V3", "output"), ("GND_LOGIC", "passive")],
             [
                 "Capture REG5V buck regulator, LED5V, and optional DNP LM317/LM337 auxiliary rails.",
-                "Choose either ESP32 VIN/5V input or direct +3V3 supply; do not allow accidental backfeeding.",
+                "Buck input rating must exceed worst-case motor bus plus transients. Choose either ESP32 VIN/5V input or direct +3V3 supply; do not allow accidental backfeeding.",
             ],
         ),
     )
@@ -345,7 +346,7 @@ def main():
             esp_labels,
             [
                 "Place ESP32-WROOM DevKit v1/DevKitC symbol here. Confirm exact module footprint and clone pin order before layout.",
-                "GPIO map: SDA GPIO21, SCL GPIO22, throttles GPIO32-35, PWM pairs GPIO16/17, 18/19, 23/25, 26/27.",
+                "GPIO map: SDA GPIO21, SCL GPIO22, throttles GPIO32-35, PWM pairs GPIO16/17, 18/19, 23/25, 26/27. Firmware caps normal output to about 12 V effective from measured bus voltage.",
             ],
         ),
     )
@@ -419,7 +420,7 @@ def main():
             channel_labels,
             [
                 "Reusable channel template: FCHx, protected H-bridge, nSLEEP pull-down, nFAULT pull-up/filter, IPROPI filter, CVM/CVMHF, and JTRKx.",
-                "Map DRV8876 or DRV8251A pins from the selected datasheet. Do not assume candidate drivers are pin-compatible.",
+                "Map DRV8876 or DRV8251A pins from the selected datasheet. Driver and local capacitors must tolerate an 18-20 V unloaded bus plus transients.",
             ],
         ),
     )
