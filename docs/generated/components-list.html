@@ -1,5 +1,5 @@
-<h1>PWA-Controlled DC Controller Components List</h1>
-<p>This is a research bill of materials for a custom ESP32-hosted PWA controller for conventional analogue DC model railway control. DCC packet generation and DCC booster planning have been removed from this design.</p>
+<h1>Four-Output PWA-Controlled DC Controller Components List</h1>
+<p>This is a research bill of materials for a custom ESP32-hosted PWA controller for four conventional analogue DC model railway outputs. DCC packet generation and DCC booster planning have been removed from this design.</p>
 <p>This is not a build-ready certified design. It is a component architecture for feasibility work, schematic planning, bench testing, and risk review. The only retained assumptions from the earlier RailwayController work are:</p>
 <p>&bull; the AC toroidal transformer;</p>
 <p>&bull; the ESP32 WROOM DevKit 1 board;</p>
@@ -7,7 +7,7 @@
 <p>Everything else should be selected for a reliable DC-only controller.</p>
 <h2>Design Target</h2>
 <p>The device should provide a locally hosted Progressive Web App served by the ESP32. The PWA should operate as the main throttle, configuration, status, and diagnostics surface.</p>
-<p>The track output should provide:</p>
+<p>Each of the four track outputs should provide:</p>
 <p>&bull; reversible analogue DC control using an H-bridge;</p>
 <p>&bull; variable speed using PWM with measured-bus duty caps;</p>
 <p>&bull; acceleration and deceleration ramps;</p>
@@ -16,16 +16,16 @@
 <p>&bull; safe default-off behaviour during boot, reset, Wi-Fi loss, and brownout.</p>
 <h2>DCC Removed From Scope</h2>
 <p>DCC is not part of this BOM. Do not include DCC packet scheduler hardware, DCC programming output, RailCom detection, DCC booster districts, DCC packet timing references, or decoder programming support in the first build.</p>
-<p>This keeps the device focused on the achievable problem: reliable DC motor control from a locally hosted ESP32 PWA.</p>
+<p>This keeps the device focused on the achievable problem: reliable four-output DC motor control from a locally hosted ESP32 PWA.</p>
 <h2>Architecture Summary</h2>
 <pre>| Subsystem | Preferred component class | Purpose | Notes |</pre>
 <pre>| --- | --- | --- | --- |</pre>
 <pre>| Controller | ESP32 WROOM DevKit 1 | Hosts PWA, Wi-Fi setup, command API, DC control loop, diagnostics | Use hardware PWM peripherals for output; keep browser timing out of motor control. |</pre>
 <pre>| Power source | Existing isolated AC toroidal transformer | Provides low-voltage isolated AC supply | Measure no-load and full-load secondary voltage before selecting capacitors, TVS, and driver ratings. |</pre>
-<pre>| Rectification | Bridge rectifier module | Creates DC motor bus from transformer secondary | Current and heat must be rated for the chosen track current and capacitor inrush. |</pre>
-<pre>| Bulk energy storage | Ripple-rated electrolytic capacitor bank plus ceramic bypassing | Smooths rectified bus and supports motor transients | Too much capacitance increases inrush and fault energy. |</pre>
+<pre>| Rectification | Bridge rectifier modules | Create DC motor buses from transformer secondaries | Use one rectifier per secondary/bus; current and heat must be rated for the chosen track current and capacitor inrush. |</pre>
+<pre>| Bulk energy storage | Ripple-rated electrolytic capacitor banks plus ceramic bypassing | Smooth rectified buses and support motor transients | Too much capacitance increases inrush and fault energy. |</pre>
 <pre>| Logic regulation | Existing buck converters | Produces stable 5 V/3.3 V logic rails | Confirm input-voltage rating exceeds worst rectified transformer voltage. |</pre>
-<pre>| Track power driver | Protected brushed-DC H-bridge carrier | Generates rail polarity and PWM speed control | Must tolerate inductive loads, dirty track, derailments, and stalls. |</pre>
+<pre>| Track power driver | Protected brushed-DC H-bridge carriers | Generate rail polarity and PWM speed control for four independent outputs | Must tolerate inductive loads, dirty track, derailments, and stalls. |</pre>
 <pre>| Current measurement | Driver current-sense output, shunt amplifier, or comparator plus ADC telemetry | Detects stalls/shorts and reports load to the PWA | Hardware limiting should act before slow telemetry. |</pre>
 <pre>| Bus voltage measurement | Resistor divider into protected ADC input | Lets firmware compute DC duty cap and detect low/high bus | Must be scaled and protected for worst bus voltage. |</pre>
 <pre>| Protection | Fuse/PPTC/e-fuse, TVS, snubbers, thermal sensing | Limits fault energy and voltage spikes | Short handling should latch visibly and require deliberate reset. |</pre>
@@ -38,11 +38,11 @@
 <pre>| 1 | T1 | Isolated toroidal transformer | Existing AC toroidal transformer, preferably dual secondary and sized for intended current | Required retained power source. Keep mains wiring outside the learner-facing PCB/enclosure area unless built by a competent person. |</pre>
 <pre>| 1 | REG5V | Buck converter | Existing buck module, input rating above measured no-load DC bus, output 5 V at logic load with thermal margin | Required retained regulator approach. |</pre>
 <pre>| 1 | REG3V3 or DevKit regulator | 3.3 V logic supply | Use DevKit regulator from 5 V unless a validated external 3.3 V rail is selected | Avoid backfeeding the DevKit. |</pre>
-<pre>| 1 | BR1 | Bridge rectifier | At least 2x expected continuous track current, 50 V or higher, heatsinkable | Creates DC bus for H-bridge operation. |</pre>
-<pre>| 1 | CBUS | Bulk capacitor bank | 50 V ripple-rated electrolytic bank sized after transformer measurement | Smooths rectified AC; start conservatively to reduce inrush. |</pre>
-<pre>| 1 | TVS_BUS | Bus TVS diode | Standoff above measured no-load bus, clamp below H-bridge maximum | Suppresses motor and wiring transients. |</pre>
-<pre>| 1 | FSEC | Secondary fuse | Sized below transformer secondary, rectifier, switch, and wiring limits | Protects the low-voltage AC feed. |</pre>
-<pre>| 1 | FTRACK/eFuse | Track output protection | Fast electronic current limit plus replaceable fuse or resettable protection | Handles derailment and rail short events. |</pre>
+<pre>| 2 | BR1, BR2 | Bridge rectifier | At least 2x expected continuous current for the two channels on that bus, 50 V or higher, heatsinkable | Creates two DC buses: channels 1-2 and channels 3-4. |</pre>
+<pre>| 2 banks | CBUS1, CBUS2 | Bulk capacitor banks | 50 V ripple-rated electrolytic banks sized after transformer measurement | Smooth rectified AC on both motor buses; start conservatively to reduce inrush. |</pre>
+<pre>| 2 | TVS_BUS1, TVS_BUS2 | Bus TVS diodes | Standoff above measured no-load bus, clamp below H-bridge maximum | Suppress motor and wiring transients on both buses. |</pre>
+<pre>| 2 | FSEC1, FSEC2 | Secondary fuses | Sized below transformer secondary, rectifier, switch, and wiring limits | Protect both low-voltage AC feeds. |</pre>
+<pre>| 4 | FTRACK/eFuse | Track output protection | Fast electronic current limit plus replaceable fuse or resettable protection per output | Handles derailment and rail short events independently on all four outputs. |</pre>
 <h2>Track Driver Options</h2>
 <p>The track driver is the key component. For this DC-only design, it should be selected as a protected brushed-DC motor driver, not a DCC booster.</p>
 <pre>| Option | Description | Strengths | Risks | Recommendation |</pre>
@@ -51,27 +51,28 @@
 <pre>| Discrete MOSFET H-bridge | Gate driver plus MOSFETs, current shunt, comparator, thermal design | Best long-term performance and repairability | More layout and protection work; easier to make unsafe mistakes | Defer until a carrier-based prototype proves requirements. |</pre>
 <pre>| Relay polarity plus low-side PWM | Relay reverses polarity and MOSFET controls speed | Conceptually simple | Relay direction changes need careful interlock; less elegant braking/coast control | Possible educational fallback, not preferred. |</pre>
 <pre>| L298N/L298P module | Older bipolar H-bridge modules common in hobby builds | Cheap and familiar | High voltage loss, heat, weak telemetry, poor modern protection | Reject except as a throwaway learning demo. |</pre>
-<h2>Recommended First Prototype BOM</h2>
+<h2>Recommended Four-Output BOM</h2>
 <pre>| Qty | Reference | Component | Suggested specification | Notes |</pre>
 <pre>| --- | --- | --- | --- | --- |</pre>
-<pre>| 1 | UDRV1 | Main track H-bridge driver | Protected brushed-DC H-bridge carrier, 4.5-37 V or better, current sense, fault output, active current regulation preferred | Validate current limit and thermal behaviour with dummy loads before track use. |</pre>
-<pre>| 1 | CMP_FAST | Optional fast current-trip comparator | Current sense to hardware shutdown latch, response target in microseconds to low milliseconds | Use if the driver module&#x27;s own current regulation/fault response is not sufficient. |</pre>
-<pre>| 1 | LATCH_FAULT | Hardware fault latch/gate | Logic latch or supervisor that disables driver enable until ESP32/user reset | Prevents automatic re-energising after a hard short. |</pre>
-<pre>| 1 | RSENSE_MAIN | Current-sense resistor or driver sense output | Sized for track current and comparator/ADC range | Use Kelvin routing if using a discrete shunt. |</pre>
-<pre>| 1 | ADC_BUS | ADC input path | Resistor divider and filter for VM bus voltage | Lets firmware compute DC duty caps and detect supply faults. |</pre>
-<pre>| 1 | ADC_CUR | ADC/current telemetry | ESP32 ADC1 input or external ADC if resolution/noise requires it | Telemetry for PWA display and slow supervision. |</pre>
-<pre>| 1 | GATE_EN | Track output enable interlock | Normally-off driver enable path or solid-state gate | Guarantees off during boot/reset/brownout. |</pre>
+<pre>| 4 | UDRV1-UDRV4 | Track H-bridge drivers | Protected brushed-DC H-bridge carriers, 4.5-37 V or better, current sense, fault output, active current regulation preferred | Validate current limit and thermal behaviour on each output with dummy loads before track use. |</pre>
+<pre>| 4 | CMP_FAST1-CMP_FAST4 | Optional fast current-trip comparators | Current sense to hardware shutdown latch, response target in microseconds to low milliseconds | Use if the driver modules&#x27; own current regulation/fault response is not sufficient. |</pre>
+<pre>| 4 or 1 quad | LATCH_FAULT1-LATCH_FAULT4 | Hardware fault latches/gates | Logic latch, supervisor, or four-channel latch that disables driver enable until ESP32/user reset | Prevents automatic re-energising after a hard short on any output. |</pre>
+<pre>| 4 | RSENSE1-RSENSE4 | Current-sense resistors or driver sense outputs | Sized for track current and comparator/ADC range | Use Kelvin routing if using discrete shunts. |</pre>
+<pre>| 2 | ADC_BUS1, ADC_BUS2 | ADC input paths | Resistor divider and filter for each VM bus voltage | Lets firmware compute DC duty caps and detect supply faults for both motor buses. |</pre>
+<pre>| 4 channels | ADC_CUR1-ADC_CUR4 | ADC/current telemetry | ESP32 ADC1 inputs or a 4-channel external ADC if resolution/noise requires it | Telemetry for PWA display and slow supervision on every output. |</pre>
+<pre>| 2 | IOX1, IOX2 | GPIO expanders | MCP23017-class I2C expanders if following the KiCad panel/control plan | Covers nSLEEP, nFAULT, LEDs, and switch inputs without exhausting ESP32 GPIO. |</pre>
+<pre>| 4 | GATE_EN1-GATE_EN4 | Track output enable interlocks | Normally-off driver enable path or solid-state gate per output | Guarantees all outputs remain off during boot/reset/brownout. |</pre>
 <pre>| 1 | SW_ESTOP | Emergency stop | Latching low-voltage switch that disables driver enable/gate | Prefer a direct hardware inhibit path. |</pre>
-<pre>| 1 | SW_TRACK_EN | Master track enable | Maintained switch, fail-safe input | Prevents surprise movement after boot or firmware update. |</pre>
+<pre>| 1 | SW_MASTER_EN | Master track enable | Maintained switch, fail-safe input | Prevents surprise movement after boot or firmware update. |</pre>
+<pre>| 4 | SW_CH1_EN-SW_CH4_EN | Channel enable switches | Maintained switches, fail-safe inputs | Allows each output to be physically disabled independently. |</pre>
 <pre>| 1 | SW_SETUP | Wi-Fi/setup button | Momentary button to enter provisioning mode | Required for headless PWA device. |</pre>
-<pre>| 4+ | LEDs | Power, Wi-Fi/app, track enabled, fault | Panel LEDs with calculated resistors | Keep status readable without opening the PWA. |</pre>
-<pre>| 1 set | JTRACK | Track terminals | Touch-safe, strain-relieved, rated above current | Use real terminals, not breadboard or Dupont wiring. |</pre>
+<pre>| 12+ | LEDs | Power, Wi-Fi/app, four track enabled, four channel fault, global fault, optional bus indicators | Panel LEDs with calculated resistors | Keep status readable without opening the PWA. |</pre>
+<pre>| 4 sets | JTRACK1-JTRACK4 | Track terminals | Touch-safe, strain-relieved, rated above current | Use real terminals, not breadboard or Dupont wiring. |</pre>
 <pre>| 1 set | ENC/WIRE | Enclosure and wiring | Vented insulated enclosure, ferrules, separate power/logic harnessing | Keep track current out of light headers and logic wiring. |</pre>
 <h2>Optional Later Expansion Components</h2>
 <pre>| Component | When to add | Why not in first prototype |</pre>
 <pre>| --- | --- | --- |</pre>
-<pre>| Additional DC channels | After one output is proven | Needs repeated H-bridge protection, fusing, thermal validation, and power budgeting. |</pre>
-<pre>| Physical throttle knob | After PWA control model is stable | Adds ADC filtering and authority arbitration. |</pre>
+<pre>| Physical throttle knobs | After PWA control model is stable | Add ADC filtering and authority arbitration. |</pre>
 <pre>| External ADC | If ESP32 ADC noise/resolution is inadequate | More parts and I2C complexity; may be worthwhile for current telemetry. |</pre>
 <pre>| GPIO expander | If panel controls/LEDs exceed available pins | Avoid until I/O count justifies it. |</pre>
 <pre>| Occupancy/load detection | After current telemetry is stable | Needs reliable low-current detection without false trips. |</pre>
@@ -88,27 +89,27 @@
 <h2>Component-Level Comparison With The Earlier Design</h2>
 <pre>| Component area | Earlier analogue design | New simplified DC design | Component impact |</pre>
 <pre>| --- | --- | --- | --- |</pre>
-<pre>| Transformer | Reused as two supplies for four DC channels | Reused as the isolated source for one validated DC bus first | Keep, but remeasure voltage/current before choosing duty caps and protection. |</pre>
+<pre>| Transformer | Reused as two supplies for four DC channels | Reused as two isolated sources for four protected DC outputs | Keep, but remeasure voltage/current before choosing duty caps and protection. |</pre>
 <pre>| ESP32 DevKit | PWM controller plus PWA host | PWA host, DC controller, state machine, fault authority | Keep; timing demands are now realistic. |</pre>
 <pre>| Buck converters | Logic supply | Logic supply | Keep if input-voltage and thermal margins survive measured bus conditions. |</pre>
-<pre>| Track drivers | Four DC H-bridge motor channels | One protected DC H-bridge first | Replace the four-channel assumption with one validated output path. |</pre>
-<pre>| Physical throttles | Core control surface | Optional later input | Remove from first BOM unless deliberately reintroduced. |</pre>
-<pre>| GPIO expanders/external ADC | Needed for many panel inputs and four current channels | Optional; may be useful later for LEDs and cleaner telemetry | Defer until exact I/O and sensing count is known. |</pre>
-<pre>| Per-channel fuses | Four output protectors | One output protector first, then repeat per added channel | Protection becomes easier to validate before replication. |</pre>
+<pre>| Track drivers | Four DC H-bridge motor channels | Four protected DC H-bridge outputs | Keep four drivers; validate one channel thoroughly before repeating test results across all channels. |</pre>
+<pre>| Physical throttles | Core control surface | Optional physical input alongside PWA control | Populate four only if the front panel will include manual throttles. |</pre>
+<pre>| GPIO expanders/external ADC | Needed for many panel inputs and four current channels | Useful for LEDs, switch inputs, and cleaner four-channel telemetry | Include when implementing the KiCad four-output panel/control plan. |</pre>
+<pre>| Per-channel fuses | Four output protectors | Four output protectors | Keep one independent fuse/eFuse path per output. |</pre>
 <pre>| KiCad/veroboard assumptions | Logic stripboard plus off-board high current | Logic stripboard remains possible; high current still needs supported wiring | Treat veroboard as logic-only. |</pre>
 <h2>Component Feasibility Analysis</h2>
-<p>The retained transformer, ESP32 DevKit, and buck converters are plausible for a DC-only design. The deciding component is now a protected H-bridge rather than a DCC-capable booster.</p>
+<p>The retained transformer, ESP32 DevKit, and buck converters are plausible for a four-output DC-only design if measured limits match the target current. The deciding repeated component is now a protected H-bridge channel rather than a DCC-capable booster.</p>
 <p>Feasibility by component group:</p>
 <p>&bull; `High confidence`: ESP32-hosted PWA, Wi-Fi setup, local API, buck-derived logic power, panel LEDs, emergency stop input.</p>
-<p>&bull; `Medium confidence`: DC control through a protected H-bridge, bus-voltage measurement, current telemetry, mode-state persistence.</p>
-<p>&bull; `Needs bench proof`: exact current-limit behaviour, H-bridge thermal rise, short-circuit response, motor EMI, ADC noise, and boot/reset output disable.</p>
-<p>&bull; `Defer`: multiple DC channels, physical throttle arbitration, external ADC/GPIO expansion, occupancy detection.</p>
+<p>&bull; `Medium confidence`: four-channel DC control through protected H-bridges, bus-voltage measurement, current telemetry, mode-state persistence.</p>
+<p>&bull; `Needs bench proof`: exact current-limit behaviour, H-bridge thermal rise, short-circuit response, motor EMI, ADC noise, boot/reset output disable, and total transformer loading with multiple outputs active.</p>
+<p>&bull; `Defer`: occupancy/load detection and any physical throttle arbitration beyond the defined four-channel panel plan.</p>
 <p>Recommended component strategy:</p>
 <pre><code class="language-text">
-Buy or prototype only enough hardware for one protected DC output.
-Prove the rectified bus and buck converters first.
-Prove PWM with dummy loads.
-Prove current limiting and short handling.
+Buy enough hardware for four protected DC outputs, but commission one channel first.
+Prove both rectified buses and the buck converters first.
+Prove PWM with dummy loads on each channel.
+Prove current limiting and short handling per output.
 Only then connect known analogue locomotives.
 </code></pre>
 <h2>Source References</h2>
@@ -141,12 +142,12 @@ Only then connect known analogue locomotives.
 <td>Prebuilt ESP32-WROOM development board for hosting the PWA, Wi-Fi setup, local API, PWM control, and telemetry.</td>
 </tr>
 <tr>
-<td>1</td>
+<td>4</td>
 <td>Protected DC motor / voltage controller board</td>
 <td>Pololu item <code>4035</code>, DRV8874 Single Brushed DC Motor Driver Carrier</td>
 <td>Pimoroni, Pololu, TME</td>
-<td>about £10-£14 depending on vendor/import</td>
-<td>Prebuilt H-bridge carrier for reversible track output, PWM speed control, current regulation, current sense, and fault reporting.</td>
+<td>about £10-£14 each depending on vendor/import</td>
+<td>Prebuilt H-bridge carriers for four reversible track outputs, PWM speed control, current regulation, current sense, and fault reporting.</td>
 </tr>
 <tr>
 <td>1</td>
@@ -158,51 +159,67 @@ Only then connect known analogue locomotives.
 </tr>
 <tr>
 <td>1</td>
-<td>Bridge rectifier</td>
-<td>Multicomp Pro <code>KBPC2504</code>, Farnell order <code>2675387</code></td>
-<td>Farnell UK</td>
-<td>£3.66 ex VAT</td>
-<td>25 A, 400 V bridge rectifier module for converting the transformer secondary AC into the DC motor bus.</td>
+<td>4-channel current-sense ADC board</td>
+<td>ADS1015 or ADS1115 breakout/module</td>
+<td>Adafruit, Pimoroni, The Pi Hut, authorised distributors</td>
+<td>confirm current vendor price</td>
+<td>Four analogue inputs for per-output current telemetry when ESP32 ADC noise or pin use is not acceptable.</td>
 </tr>
 <tr>
 <td>2</td>
+<td>I2C GPIO expander boards or ICs</td>
+<td>MCP23017-class 16-bit I/O expander</td>
+<td>Adafruit, Pimoroni, The Pi Hut, Mouser UK, Farnell UK</td>
+<td>confirm current vendor price</td>
+<td>Two expanders cover four driver sleep controls, four fault inputs, channel LEDs, fault LEDs, switch inputs, and general status outputs.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Bridge rectifier</td>
+<td>Multicomp Pro <code>KBPC2504</code>, Farnell order <code>2675387</code></td>
+<td>Farnell UK</td>
+<td>£3.66 each ex VAT</td>
+<td>25 A, 400 V bridge rectifier modules for converting both transformer secondary AC feeds into the two DC motor buses.</td>
+</tr>
+<tr>
+<td>4</td>
 <td>Bulk smoothing capacitors</td>
 <td>Panasonic <code>ECA1VHG472</code>, Farnell order <code>1848554</code></td>
 <td>Farnell UK</td>
 <td>£3.44 each ex VAT</td>
-<td>4700 uF, 35 V radial electrolytic capacitors for smoothing the rectified DC bus; use higher voltage/ripple rating if measurements require it.</td>
+<td>4700 uF, 35 V radial electrolytic capacitors for smoothing the two rectified DC buses; use higher voltage/ripple rating if measurements require it.</td>
 </tr>
 <tr>
-<td>1</td>
+<td>2</td>
 <td>Bus TVS diode</td>
 <td>Littelfuse <code>1.5KE24CA</code>, Farnell order <code>2777083</code></td>
 <td>Farnell UK</td>
-<td>£0.81 ex VAT</td>
-<td>Bidirectional transient suppressor for clamping motor and wiring spikes on the DC bus; final voltage choice must follow measured bus voltage.</td>
+<td>£0.81 each ex VAT</td>
+<td>Bidirectional transient suppressors for clamping motor and wiring spikes on both DC buses; final voltage choice must follow measured bus voltage.</td>
 </tr>
 <tr>
-<td>1</td>
+<td>6</td>
 <td>Panel fuse holder</td>
 <td>RS PRO, RS stock <code>563-784</code></td>
 <td>RS UK</td>
-<td>£5.54 ex VAT</td>
-<td>Panel-mount holder for the low-voltage secondary fuse or track-output fuse.</td>
+<td>£5.54 each ex VAT</td>
+<td>Panel-mount holders for two low-voltage secondary fuses plus four track-output fuses; a rated multi-way fuse block may replace individual holders.</td>
 </tr>
 <tr>
-<td>3</td>
+<td>10</td>
 <td>5 x 20 mm cartridge fuses</td>
 <td>Littelfuse <code>02393.15MXP</code>, Farnell order <code>1596649</code></td>
 <td>Farnell UK</td>
 <td>£1.01 each ex VAT</td>
-<td>3.15 A time-delay spare fuses; exact current rating must be recalculated from transformer, wiring, driver, and locomotive measurements.</td>
+<td>3.15 A time-delay fuses for the two secondary and four output fuse positions, with spares; exact current rating must be recalculated from transformer, wiring, driver, and locomotive measurements.</td>
 </tr>
 <tr>
-<td>1</td>
-<td>Main track-enable toggle switch</td>
+<td>5</td>
+<td>Main and channel track-enable toggle switches</td>
 <td>RS PRO DPST on-off toggle, RS stock <code>206-6992</code></td>
 <td>RS UK</td>
-<td>£7.65 ex VAT</td>
-<td>Physical low-voltage track-enable switch so the controller cannot energise track power by software alone.</td>
+<td>£7.65 each ex VAT</td>
+<td>One master enable plus four independent channel-enable switches so no output can be energised by software alone.</td>
 </tr>
 <tr>
 <td>1</td>
@@ -214,11 +231,19 @@ Only then connect known analogue locomotives.
 </tr>
 <tr>
 <td>1</td>
+<td>Wi-Fi/setup pushbutton</td>
+<td>Momentary panel pushbutton, normally open</td>
+<td>RS UK, Farnell UK, CPC/Farnell, Rapid Electronics</td>
+<td>allow £2-£6</td>
+<td>Momentary setup/provisioning input for the headless PWA device.</td>
+</tr>
+<tr>
+<td>1</td>
 <td>Logic/status LED pack</td>
 <td>DFRobot <code>FIT0242</code></td>
 <td>CPC/Farnell</td>
 <td>£3.02 ex VAT</td>
-<td>Mixed 5 mm LED kit for power, Wi-Fi/app, track enabled, and fault indicators.</td>
+<td>Mixed 5 mm LED kit for power, Wi-Fi/app, four track enabled, four channel fault, global fault, and optional bus indicators.</td>
 </tr>
 <tr>
 <td>1</td>
